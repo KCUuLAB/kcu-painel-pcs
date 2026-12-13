@@ -61,7 +61,7 @@ O painel corre num **servidor sempre ligado na rede de casa** (é ele que manda 
 | **Painel base** | Resumo: quantos PCs ligados, avisos de disco e GPU, atalhos |
 | **PCs** | Um cartão por computador: estado, CPU/RAM/disco/GPU, imagem do ecrã, Ligar, Desligar, Suspender, Abrir ecrã |
 | **Painel geral** | TV e outros aparelhos, cada um com o seu controlador em `dispositivos.py` |
-| **Controlo do Mac** | Ecrã e rato do Mac pelo browser (pasta [`mac/`](mac)) |
+| **Controlo do Mac** | Ecrã e rato do Mac pelo browser (o serviço do lado do Mac está no [KCU Window, pasta `mac/`](https://github.com/KCUuLAB/kcu-window/tree/main/mac)) |
 | **Histórico** | Gráfico das últimas 24 h por PC (`historico.py`) |
 | **Vigia** | Avisa se um PC cai fora do horário, ou se o disco ou a GPU passam do limite (`vigia.py`) |
 

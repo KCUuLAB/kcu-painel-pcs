@@ -1,0 +1,28 @@
+{
+  "dispositivos": [
+    {
+      "id": "tv-sala",
+      "nome": "TV da sala",
+      "tipo": "tv-hisense",
+      "descricao": "Entrada, volume e controlo rápido",
+      "comando": [
+        "/opt/kcu-tv/.venv/bin/python",
+        "/opt/kcu-tv/tv_ctrl.py"
+      ]
+    },
+    {
+      "id": "telemovel",
+      "nome": "Telemóvel",
+      "tipo": "em-breve",
+      "icone": "telemovel",
+      "descricao": "Controlo por ligar ao painel"
+    },
+    {
+      "id": "tablet",
+      "nome": "Tablet",
+      "tipo": "em-breve",
+      "icone": "tablet",
+      "descricao": "Controlo por ligar ao painel"
+    }
+  ]
+}

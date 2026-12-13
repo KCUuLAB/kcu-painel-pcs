@@ -1,0 +1,12 @@
+# configuração real e dados (só os *.exemplo.json vão para o Git)
+pcs.json
+chaves.json
+dispositivos.json
+avisos.json
+segredo.json
+*.log
+historico/
+__pycache__/
+*.antes-*
+dist/
+.claude/

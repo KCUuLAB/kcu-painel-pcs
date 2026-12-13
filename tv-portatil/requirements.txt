@@ -1,0 +1,2 @@
+myhisense-tv==1.7.0
+paho-mqtt==2.2.0

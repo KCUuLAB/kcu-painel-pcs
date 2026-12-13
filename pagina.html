@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030c1d">
+<title>Painel Total</title>
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel Total">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* KCU Painel Total (antes Painel dos PCs), estilo Vision UI (07/12/2026, pedido do dono): fundo azul-noite, cartoes de vidro
+   (gradiente 127deg + blur), cantos 20 px, icones em quadrados azuis, barras azul->ciano. Recriado de raiz
+   a partir dos valores do tema (MIT), sem copiar o codigo. Sem enderecos IP no ecra (gravacoes do canal). */
+@font-face { font-family: "Instrument"; src: url("/fontes/InstrumentSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument"; src: url("/fontes/InstrumentSans-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --azul: #0075ff; --azul2: #21d4fd; --roxo: #4318ff; --roxo2: #9f7aea;
+  --verde: #01b574; --amarelo: #ffb547; --vermelho: #e31a1a; --vermelho2: #ee5d50;
+  --t1: #ffffff; --t2: #a0aec0; --t3: #718096;
+  --cartao: linear-gradient(127.09deg, rgba(6,11,40,.94) 19.41%, rgba(10,14,35,.49) 76.65%);
+  --caixa: linear-gradient(126.97deg, rgba(6,11,40,.74) 28.26%, rgba(10,14,35,.71) 91.2%);
+  --botao-azul: linear-gradient(97.89deg, #0075ff 0%, #21d4fd 100%);
+  --f: "Plus Jakarta Display", "Plus Jakarta Sans", "Instrument", "Helvetica", "Arial", sans-serif;
+  --r: 20px; --r2: 15px; --r3: 12px;
+  --sombra: 0 20px 27px rgba(0,0,0,.05);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: #030c1d; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  min-height: 100vh; color: var(--t1); font: 400 14px/1.5 var(--f); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background:
+    radial-gradient(60% 55% at 78% 8%, rgba(0,117,255,.30), transparent 70%),
+    radial-gradient(45% 50% at 8% 88%, rgba(67,24,255,.22), transparent 70%),
+    radial-gradient(35% 40% at 55% 55%, rgba(33,212,253,.07), transparent 70%),
+    linear-gradient(159.02deg, #0f123b 14.25%, #090d2e 56.45%, #020515 86.14%);
+  background-attachment: fixed;
+}
+input { user-select: text; -webkit-user-select: text; }
+img, svg { -webkit-user-drag: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; border-radius: 6px; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ------------------------------------------------ moldura: barra lateral + palco */
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+.lado { position: sticky; top: 16px; height: calc(100vh - 32px); margin: 16px 0 16px 16px; padding: 28px 18px 18px; border-radius: var(--r);
+        background: var(--cartao); backdrop-filter: blur(120px); -webkit-backdrop-filter: blur(120px); display: flex; flex-direction: column; box-shadow: var(--sombra); }
+.logo { text-align: center; font: 700 14px var(--f); letter-spacing: .32em; text-transform: uppercase; padding: 4px 0 22px;
+        background: linear-gradient(97.89deg, #fff 70.67%, rgba(117,122,140,0) 108.55%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.risco { height: 1px; border: 0; margin: 0 0 22px; background: linear-gradient(90deg, rgba(224,225,226,0), rgba(224,225,226,.4) 50%, rgba(224,225,226,.16) 99%); }
+.nav-tit { font: 700 11px var(--f); color: var(--t1); letter-spacing: .06em; text-transform: uppercase; padding: 18px 14px 10px; }
+.nav a { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: var(--r2); color: var(--t1); font: 500 14px var(--f); transition: background .2s; }
+.nav a:hover { background: rgba(26,31,55,.6); }
+.nav .ic { width: 30px; height: 30px; border-radius: var(--r3); display: grid; place-items: center; background: #1a1f37; color: var(--azul); flex: none; }
+.nav .ic svg { width: 15px; height: 15px; }
+.nav .ativo { background: #1a1f37; }
+.nav .ativo .ic { background: var(--azul); color: #fff; }
+.ajuda { margin-top: auto; padding: 18px; border-radius: var(--r2); overflow: hidden;
+         background: radial-gradient(120% 120% at 0% 0%, rgba(0,117,255,.9), rgba(67,24,255,.55) 55%, rgba(10,14,35,.6)); }
+.ajuda .ic { width: 34px; height: 34px; border-radius: var(--r3); background: #fff; color: var(--azul); display: grid; place-items: center; margin-bottom: 14px; }
+.ajuda h4 { font: 700 14px var(--f); }
+.ajuda p { font-size: 12px; color: rgba(255,255,255,.8); margin: 2px 0 12px; }
+.ajuda button { width: 100%; padding: 9px; border-radius: var(--r3); background: rgba(6,11,40,.65); font: 700 11px var(--f); letter-spacing: .08em; text-transform: uppercase; }
+.ajuda button:hover { background: rgba(6,11,40,.85); }
+
+.palco { min-width: 0; padding: 16px 24px 24px; }
+.barra-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 8px 22px; }
+.migalhas { font-size: 12px; color: var(--t2); }
+.migalhas b { color: var(--t1); font-weight: 400; }
+.barra-topo h1 { font: 700 15px var(--f); margin-top: 2px; }
+.direita { display: flex; align-items: center; gap: 14px; color: var(--t2); font-size: 12px; flex-wrap: wrap; }
+.pilula { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r2); background: rgba(15,21,53,.75); border: 1px solid rgba(226,232,240,.18); color: var(--t1); font-size: 12px; }
+.pilula i { width: 7px; height: 7px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+.pilula[data-s="atencao"] i { background: var(--amarelo); box-shadow: 0 0 10px var(--amarelo); }
+
+/* ------------------------------------------------ pecas */
+.cartao { position: relative; min-width: 0; padding: 22px; border-radius: var(--r); background: var(--cartao); backdrop-filter: blur(120px); -webkit-backdrop-filter: blur(120px);
+          box-shadow: var(--sombra); opacity: 0; transform: translateY(16px); animation: entrar .7s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.grelha { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.c3 { grid-column: span 3; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; }
+.tit { font: 700 18px var(--f); }
+.sub { font-size: 14px; color: var(--t2); }
+
+.stat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 22px; }
+.stat > div:first-child { min-width: 0; }
+.stat .r { font: 500 12px var(--f); color: var(--t2); }
+.stat .v { font: 700 18px var(--f); margin-top: 2px; white-space: nowrap; }
+.stat .v em { font-style: normal; font-size: 14px; margin-left: 6px; color: var(--verde); }
+.stat .v em.m { color: var(--vermelho2); }
+.stat .d { font-size: 12px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caixa-ic { width: 45px; height: 45px; border-radius: var(--r3); background: var(--azul); display: grid; place-items: center; flex: none; box-shadow: 0 6px 18px rgba(0,117,255,.35); }
+.caixa-ic svg { width: 20px; height: 20px; color: #fff; }
+
+.ola { min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+       background: radial-gradient(70% 90% at 85% 40%, rgba(33,212,253,.35), transparent 60%), radial-gradient(60% 80% at 70% 90%, rgba(67,24,255,.5), transparent 65%), var(--cartao); }
+.ola::after { content: ""; position: absolute; right: -60px; top: 50%; width: 320px; height: 320px; margin-top: -160px; border-radius: 50%;
+              background: conic-gradient(from 200deg, rgba(0,117,255,0), rgba(0,117,255,.55), rgba(33,212,253,.45), rgba(159,122,234,.4), rgba(0,117,255,0)); filter: blur(26px); animation: rodar 18s linear infinite; pointer-events: none; }
+.ola > * { position: relative; z-index: 1; }
+.ola h2 { font: 700 30px/1.2 var(--f); margin: 2px 0 10px; }
+.ola p { color: var(--t2); max-width: 360px; line-height: 1.6; }
+.ola p b { color: var(--t1); font-weight: 700; }
+.ola a { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--f); margin-top: 24px; transition: gap .2s; }
+.ola a:hover { gap: 10px; }
+
+.medidor { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.medidor .cab { align-self: stretch; text-align: left; }
+.anel { position: relative; width: 190px; height: 190px; margin: 18px auto 0; }
+.anel svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel .fundo { stroke: rgba(34,35,78,.9); stroke-width: 10; }
+.anel .arco { stroke-width: 10; stroke-dasharray: 471; stroke-dashoffset: 471; transition: stroke-dashoffset 1.2s cubic-bezier(.16,1,.3,1); }
+.anel .meio { position: absolute; inset: 0; display: grid; place-items: center; }
+.anel .meio .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--azul); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,117,255,.4); }
+.anel .meio .ic svg { color: #fff; width: 22px; height: 22px; transform: none; }
+.rodape-med { margin-top: -18px; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: var(--r); background: var(--caixa); position: relative; }
+.rodape-med small { color: var(--t2); font-size: 12px; }
+.rodape-med strong { font: 700 28px var(--f); }
+
+/* cartoes dos PCs */
+.pcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.pc { padding: 16px; display: flex; flex-direction: column; }
+.pc-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 6px 14px; }
+.pc-cab .esq { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pc-cab .esq > div { min-width: 0; }
+.nome { font: 700 16px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desc { font-size: 12px; color: var(--t2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.estado { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; font: 700 11px var(--f); white-space: nowrap; border: 1px solid; }
+.estado i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.estado[data-s="ligado"] { color: var(--verde); border-color: rgba(1,181,116,.45); background: rgba(1,181,116,.08); }
+.estado[data-s="ligado"] i { animation: pulsar 2s infinite; }
+.estado[data-s="desligado"] { color: var(--t2); border-color: rgba(160,174,192,.35); }
+.estado[data-s="desconhecido"] { color: var(--amarelo); border-color: rgba(255,181,71,.4); }
+.ecra { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r2); overflow: hidden; background: #060b26; cursor: pointer; }
+.ecra img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s ease, transform 6s linear; }
+.ecra img.fora { opacity: 0; }
+.pc:hover .ecra img:not(.fora) { transform: scale(1.015); }
+.ecra::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 60%, rgba(6,11,40,.7)); }
+.vazio-ecra { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; color: var(--t2); text-align: center; padding: 20px;
+              background: radial-gradient(60% 70% at 50% 40%, rgba(0,117,255,.12), transparent 70%), linear-gradient(127deg, #0b1437, #060b26); }
+.vazio-ecra .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,117,255,.15); color: var(--azul); }
+.vazio-ecra .ic svg { width: 24px; height: 24px; }
+.vazio-ecra span { font-size: 13px; }
+.sobre { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.vivo { display: inline-flex; align-items: center; gap: 6px; font: 700 10px var(--f); letter-spacing: .12em; padding: 5px 9px; border-radius: 8px; background: rgba(6,11,40,.7); backdrop-filter: blur(8px); opacity: 0; transition: opacity .4s; }
+.vivo i { width: 6px; height: 6px; border-radius: 50%; background: var(--azul2); box-shadow: 0 0 8px var(--azul2); }
+.vivo.sim { opacity: 1; }
+.idade { font-size: 11px; color: rgba(255,255,255,.75); }
+
+.metricas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; padding: 16px 6px 4px; }
+/* graficos curtos (08/12): ultimas 6 h de CPU e memoria; tocar abre as 24 h */
+.hist { display: flex; flex-direction: column; gap: 6px; margin: 12px 6px 0; padding: 8px 10px; border-radius: var(--r2); background: rgba(6,11,38,.55); cursor: pointer; }
+.hist:hover { background: rgba(6,11,38,.8); } .hist svg { width: 100%; height: 34px; }
+.hist .leg { display: flex; gap: 14px; font-size: 11px; color: var(--t2); white-space: nowrap; } .hist .leg div:last-child { margin-left: auto; }
+.hist .leg i, #h24 .leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.lc { stroke: #21d4fd; } .lm { stroke: #9f7aea; } .ld { stroke: #ffb547; }
+.tmini { width: 120px; height: 28px; cursor: pointer; border-radius: 6px; background: rgba(6,11,38,.55); }
+.tmini path, .hist path, #h24 path.lin { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#h24 { width: min(900px, 94vw); padding: 22px 24px 18px; }
+#h24 .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; } #h24 h3 { font: 700 18px var(--f); }
+#h24 .leg { display: flex; gap: 16px; font-size: 12px; color: var(--t2); margin: 8px 0 4px; flex-wrap: wrap; }
+#h24 svg { width: 100%; height: 260px; } #h24 .grade { stroke: rgba(226,232,240,.08); } #h24 text { fill: var(--t2); font-size: 11px; }
+/* desligar tudo (08/12) */
+#tudo { width: min(500px, 94vw); padding: 24px; }
+#tudo h3 { font: 700 20px var(--f); margin-bottom: 8px; } #tudo p { color: var(--t2); margin-bottom: 10px; }
+#tudo label { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid rgba(86,87,122,.4); cursor: pointer; min-height: 44px; }
+#tudo label input { width: 20px; height: 20px; accent-color: var(--vermelho2); }
+#tudo label .r { margin-left: auto; font-size: 12px; color: var(--t2); }
+#tudo input.escrito { width: 100%; font: 400 15px var(--f); padding: 12px 14px; border-radius: var(--r2); border: 1px solid rgba(226,232,240,.3); background: #0f1535; color: var(--t1); margin: 12px 0 16px; }
+#tudo .linha { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.m { min-width: 0; }
+.m .rr { display: flex; align-items: center; gap: 8px; color: var(--t2); font-size: 12px; margin-bottom: 4px; }
+.m .rr .mi { width: 22px; height: 22px; border-radius: 7px; background: var(--azul); display: grid; place-items: center; flex: none; }
+.m .rr .mi svg { width: 12px; height: 12px; color: #fff; }
+.m .v { font: 700 17px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m .v small { font-size: 12px; color: var(--t2); font-weight: 400; margin-left: 3px; }
+.m .v small.gb { display: block; margin: 2px 0 0; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.barra { height: 3px; border-radius: 3px; background: #2d2e5f; margin-top: 8px; overflow: hidden; }
+.barra b { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--botao-azul); transition: width 1s cubic-bezier(.16,1,.3,1); }
+.barra b[data-s="atencao"] { background: linear-gradient(90deg, #ffb547, #ffcd75); } .barra b[data-s="falha"] { background: linear-gradient(90deg, #e31a1a, #ee5d50); }
+
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 6px 4px; margin-top: auto; }
+.botao { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: var(--r3); font: 700 11px var(--f); letter-spacing: .04em; text-transform: uppercase;
+         background: rgba(15,21,53,.8); border: 1px solid rgba(226,232,240,.18); color: var(--t1); transition: transform .2s, box-shadow .2s, background .2s, opacity .2s; }
+.botao svg { width: 14px; height: 14px; }
+.botao:hover { transform: translateY(-1px); background: rgba(26,31,55,.95); }
+.botao:active { transform: scale(.98); }
+.botao[disabled] { opacity: .35; cursor: not-allowed; }
+.botao.azul { background: var(--azul); border-color: var(--azul); box-shadow: 0 6px 18px rgba(0,117,255,.3); }
+.botao.azul:hover { background: #1a84ff; box-shadow: 0 8px 24px rgba(0,117,255,.45); }
+.botao.verde { color: var(--verde); border-color: rgba(1,181,116,.45); }
+.botao.perigo { color: var(--vermelho2); border-color: rgba(238,93,80,.45); }
+.botao.perigo:hover { background: rgba(227,26,26,.12); }
+.alt { margin-left: auto; font-size: 12px; color: var(--t2); transition: color .2s; }
+.alt:hover { color: var(--azul2); }
+
+/* atividade (linha do tempo) e tabela */
+.linha-tempo { list-style: none; margin-top: 18px; }
+.linha-tempo li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-bottom: 18px; }
+.linha-tempo li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; background: #2d2e5f; border-radius: 2px; }
+.linha-tempo .pt { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,117,255,.18); color: var(--azul); }
+.linha-tempo .pt svg { width: 14px; height: 14px; }
+.linha-tempo .pt.v { background: rgba(1,181,116,.18); color: var(--verde); } .linha-tempo .pt.r { background: rgba(238,93,80,.18); color: var(--vermelho2); } .linha-tempo .pt.a { background: rgba(255,181,71,.18); color: var(--amarelo); }
+.linha-tempo strong { display: block; font: 500 14px var(--f); }
+.linha-tempo time { font-size: 12px; color: var(--t2); }
+.tabela-envolta { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+th { text-align: left; font: 500 10px var(--f); letter-spacing: .08em; text-transform: uppercase; color: var(--t2); padding: 0 8px 10px; border-bottom: 1px solid #56577a; }
+td { padding: 13px 8px; border-bottom: 1px solid rgba(86,87,122,.4); font-size: 14px; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td .mini { display: flex; align-items: center; gap: 8px; } td .mini .barra { width: 80px; margin: 0; }
+td .nm { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+td .nm .ic { width: 28px; height: 28px; border-radius: 8px; background: rgba(0,117,255,.18); color: var(--azul); display: grid; place-items: center; } td .nm .ic svg { width: 14px; height: 14px; }
+
+.pe { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 8px 8px 0; font-size: 12px; color: var(--t2); }
+.pe b { color: var(--t1); font-weight: 500; }
+
+/* privacidade (gravacoes) */
+body.privado .ecra img, body.privado #g-img { filter: blur(22px) saturate(.6); }
+body.privado .ecra::before { content: "Ecrãs escondidos"; position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; font-size: 13px; }
+
+/* janelas */
+dialog { margin: auto; border: 0; border-radius: var(--r); background: linear-gradient(127.09deg, rgba(6,11,40,.98) 19.41%, rgba(10,14,35,.95) 76.65%); color: var(--t1); padding: 0; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+dialog::backdrop { background: rgba(2,5,21,.72); backdrop-filter: blur(6px); }
+dialog[open] { animation: abrir .35s cubic-bezier(.16,1,.3,1); }
+#grande { width: min(1400px, 94vw); }
+#grande .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+#grande .cab h3 { font: 700 18px var(--f); }
+#grande .tela { position: relative; aspect-ratio: 16/9; background: #060b26; margin: 0 16px 16px; border-radius: var(--r2); overflow: hidden; }
+#grande .tela img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#confirmar { width: min(460px, 92vw); padding: 26px; }
+/* processos pesados (08/12) */
+#processos { width: min(720px, 94vw); padding: 22px 24px 18px; }
+#processos .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#processos .cab h3 { font: 700 18px var(--f); }
+#processos .nota { color: var(--t2); font-size: 13px; margin-top: 6px; }
+#processos table { margin-top: 12px; }
+#processos th.ord { cursor: pointer; user-select: none; } #processos th.ord.sel { color: var(--t1); }
+#processos td.num { font-variant-numeric: tabular-nums; }
+#processos td.prog { max-width: 260px; overflow: hidden; text-overflow: ellipsis; } #processos td.prog small { color: var(--t2); margin-left: 6px; }
+#processos td.fim { text-align: right; } #processos td.fim .botao { padding: 6px 12px; font-size: 12.5px; }
+#processos .botao.confirma { background: rgba(227,26,26,.18); }
+#processos .vazio { color: var(--t2); padding: 22px 8px; text-align: center; }
+#confirmar h3 { font: 700 20px var(--f); margin-bottom: 10px; }
+#confirmar p { color: var(--t2); margin-bottom: 8px; }
+#confirmar .aviso { color: var(--amarelo); }
+#confirmar input { width: 100%; font: 400 15px var(--f); padding: 12px 14px; border-radius: var(--r2); border: 1px solid rgba(226,232,240,.3); background: #0f1535; color: var(--t1); margin: 10px 0 18px; }
+#confirmar input:focus { border-color: var(--azul); outline: none; }
+#confirmar .linha { display: flex; justify-content: flex-end; gap: 10px; }
+.toast { position: fixed; left: 50%; top: 22px; z-index: 30; transform: translate(-50%, calc(-100% - 40px)); visibility: hidden; padding: 13px 20px 13px 16px; border-radius: var(--r2);
+         display: flex; align-items: center; gap: 10px; font-weight: 600; text-align: center;
+         background: linear-gradient(127.09deg, rgba(6,11,40,.98), rgba(10,14,35,.95)); border: 1px solid rgba(226,232,240,.18); box-shadow: 0 20px 40px rgba(0,0,0,.45); transition: transform .45s cubic-bezier(.16,1,.3,1); max-width: 90vw; }
+.toast.ver { transform: translate(-50%, 0); visibility: visible; }
+.toast i { width: 10px; height: 10px; border-radius: 50%; background: var(--azul2); flex: none; box-shadow: 0 0 12px currentColor; }
+.toast[data-s="v"] i { background: var(--verde); } .toast[data-s="r"] i { background: var(--vermelho2); } .toast[data-s="a"] i { background: var(--amarelo); }
+/* contagem de desligar/reiniciar dentro do cartao */
+.contagem { display: flex; align-items: center; gap: 12px; margin: 14px 6px 0; padding: 10px 12px; border-radius: var(--r2); border: 1px solid rgba(238,93,80,.4); background: rgba(227,26,26,.08); }
+.contagem[hidden], .auto[hidden] { display: none; }
+.auto { display: flex; align-items: center; gap: 12px; margin: 14px 6px 0; padding: 10px 12px; border-radius: var(--r2); border: 1px solid rgba(0,117,255,.45); background: rgba(0,117,255,.1); }
+.auto .ax { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; }
+.contagem .ct { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; }
+.contagem .barra { margin-top: 6px; } .contagem .barra b { background: linear-gradient(90deg, #e31a1a, #ee5d50); transition: width 1s linear; }
+/* menu de energia */
+.mais { position: relative; }
+.mais summary { list-style: none; cursor: pointer; } .mais summary::-webkit-details-marker { display: none; }
+.mais[aria-disabled="true"] summary { opacity: .35; cursor: not-allowed; }
+.mais .lista { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 5; min-width: 200px; padding: 6px; border-radius: var(--r2);
+  background: linear-gradient(127.09deg, rgba(6,11,40,.98), rgba(10,14,35,.97)); border: 1px solid rgba(226,232,240,.18); box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+.mais .lista button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: none; border: 0; color: var(--t1); font: 600 13px var(--f); text-align: left; cursor: pointer; }
+.mais .lista button:hover { background: rgba(0,117,255,.16); } .mais .lista button small { color: var(--t2); font-weight: 400; margin-left: auto; }
+
+@keyframes entrar { to { opacity: 1; transform: none; } }
+@keyframes abrir { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes rodar { to { transform: rotate(360deg); } }
+@keyframes pulsar { 50% { opacity: .35; } }
+
+.so-tel { display: none !important; }
+/* paginas (08/12, pedido do dono): Painel base (resumo, atividade, estado) e PCs (os ecras); Painel geral a 09/12 */
+body[data-vista="base"] .v-pcs, body[data-vista="pcs"] .v-base { display: none !important; }
+/* Painel Total (09/12): terceira pagina, Painel geral (TV e os outros aparelhos da casa; um cartao por aparelho) */
+body:not([data-vista="geral"]) .v-geral, body[data-vista="geral"] .v-base, body[data-vista="geral"] .v-pcs { display: none !important; }
+.geral { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px; align-items: start; }
+.geral-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 8px 14px; flex-wrap: wrap; }
+.geral-cab .sub { font-size: 12px; }
+.ap { display: flex; flex-direction: column; gap: 14px; min-height: 230px; }
+.ap .pc-cab { padding: 0; }
+.ap .linhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 16px; border-radius: var(--r2); background: rgba(6,11,38,.55); }
+.ap .linhas .rr { color: var(--t2); font-size: 12px; }
+.ap .linhas .v { font: 700 16px var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap .nota { font-size: 12px; color: var(--t2); min-height: 18px; }
+.ap .acoes { padding: 0; }
+.ap .acoes .botao.ocupado { opacity: .6; pointer-events: none; }
+.ap .acoes .botao.ocupado svg { animation: rodar 1s linear infinite; }
+.ap .lido { font-size: 11px; color: var(--t3); margin-top: auto; }
+.ap[data-s="em-breve"], .ap[data-s="por-configurar"] { min-height: 0; }
+.ap[data-s="em-breve"] > * { opacity: .55; } .ap[data-s="em-breve"] .lido { display: none; }
+.ap[data-s="em-breve"] .caixa-ic { background: #1a1f37; box-shadow: none; }
+.estado[data-s="a-ler"], .estado[data-s="por-configurar"], .estado[data-s="em-breve"] { color: var(--t2); border-color: rgba(160,174,192,.35); }
+.estado[data-s="a-ler"] i { animation: pulsar 1s infinite; }
+body[data-vista="geral"] #b-tudo, body[data-vista="geral"] #privado2 { display: none !important; }
+#sec-fim #c-tabela { grid-column: span 12; order: -1; } #sec-fim .c5 { grid-column: span 12; }  /* a tabela (com os graficos) a toda a largura */
+.vistas { gap: 6px; padding: 4px; border-radius: var(--r2); background: rgba(15,21,53,.75); border: 1px solid rgba(226,232,240,.18); width: 100%; }
+.vistas a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: var(--r3); font: 600 13px var(--f); color: var(--t2); }
+.vistas a svg { width: 16px; height: 16px; } .vistas a.ativo { background: var(--azul); color: #fff; }
+@media (max-width: 1280px) { .c3 { grid-column: span 6; } .c5, .c7 { grid-column: span 12; } .ola { grid-column: span 12; } }
+@media (max-width: 1100px) { .pcs { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; } .lado { display: none; } .so-tel { display: inline-flex !important; }
+  .palco { padding: 12px 14px 20px; } .grelha, .pcs { gap: 14px; margin-bottom: 14px; }
+  .c3, .c6 { grid-column: span 12; } .stat { padding: 14px 18px; }
+}
+@media (max-width: 520px) { .metricas { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); } .m .v { font-size: 15px; } .m .v small.gb { display: none; } .anel { width: 160px; height: 160px; } .ola h2 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .cartao { opacity: 1; transform: none; } }
+
+/* ---- telemovel (08/12; conselho 20261208-0330): os PCs primeiro, resumo compacto, so se esconde o que se repete,
+   botoes de 44 px, o menu Mais abre como folha em baixo, nada passa da largura do ecra (testado a 320, 375 e 390 px) */
+@media (max-width: 900px) {
+  html, body { overflow-x: hidden; }
+  .palco { display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .barra-topo { order: 0; padding: 8px 4px 12px; gap: 8px; } .migalhas, #hora { display: none; }
+  .barra-topo h1 { font-size: 18px; } .direita { gap: 8px; } .direita .botao { min-height: 40px; }
+  #c-tabela { display: none; }  /* tabela larga: no telemovel os cartoes ja dizem o mesmo */
+  #sec-boas .medidor { display: none; } #sec-boas .ola { grid-column: span 12; min-height: 0; }
+  #sec-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #sec-resumo .stat { grid-column: span 1; padding: 12px 14px; } #sec-resumo .caixa-ic { display: none; }
+  #sec-resumo .stat .v { font-size: 16px; } #sec-resumo .stat .d { white-space: normal; }
+  #sec-fim .c5 { grid-column: span 12; }
+  /* sem desfoque nem a transformacao da entrada: com eles, o menu Mais (fixo) ficava preso dentro do cartao */
+  #tudo .linha .botao { min-height: 44px; flex: 1; justify-content: center; }
+  .pc { padding: 12px; backdrop-filter: none; -webkit-backdrop-filter: none; } .pc:has(.mais[open]) { z-index: 41; transform: none !important; animation: none; opacity: 1; } .metricas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 4px 2px; }
+  .acoes { gap: 8px; padding: 12px 2px 2px; }
+  .acoes > .botao, .acoes > .mais { flex: 1 1 calc(50% - 4px); }
+  .acoes > .botao, .mais summary.botao { min-height: 44px; justify-content: center; }
+  .acoes > .b-abrir { flex-basis: 100%; }
+  .mais summary.botao { width: 100%; }
+  .alt { margin: 4px auto 0; min-height: 44px; display: inline-flex; align-items: center; }
+  /* o menu Mais: folha por baixo, a toda a largura, com o fundo escurecido */
+  .mais[open]::before { content: ""; position: fixed; inset: 0; z-index: 39; background: rgba(2,5,21,.65); }
+  .mais .lista { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; z-index: 40; min-width: 0; padding: 8px; }
+  .mais .lista button { min-height: 48px; font-size: 14px; }
+  dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 24px); overflow: auto; }
+  #grande .cab { padding: 12px 14px; } #grande .tela { margin: 0 10px 10px; }
+  #confirmar { padding: 20px; } #confirmar .linha .botao { min-height: 44px; flex: 1; justify-content: center; }
+  #processos { padding: 16px 14px 12px; } #processos .cab h3 { font-size: 16px; }
+  #processos .cab .botao { min-height: 44px; }
+  #processos table { table-layout: fixed; } #processos th, #processos td { padding-left: 4px; padding-right: 4px; font-size: 13px; }
+  #processos th:nth-child(2), #processos td:nth-child(2) { width: 54px; } #processos th:nth-child(3), #processos td:nth-child(3) { width: 78px; }
+  #processos th:nth-child(4), #processos td:nth-child(4) { width: 96px; }
+  #processos td.prog { max-width: none; white-space: normal; overflow-wrap: anywhere; } #processos td.prog small { display: block; margin: 2px 0 0; }
+  #processos td.fim .botao { min-height: 44px; width: 100%; justify-content: center; padding: 6px 8px; white-space: normal; line-height: 1.2; }
+  .toast { max-width: calc(100vw - 24px); top: max(12px, env(safe-area-inset-top)); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lado" aria-label="Navegação">
+    <div class="logo">KCU · Painel Total</div>
+    <hr class="risco">
+    <nav class="nav">
+      <a href="#base" data-vista="base"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Painel base</a>
+      <a href="#pcs" data-vista="pcs"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>PCs</a>
+      <a href="#geral" data-vista="geral"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>Painel geral</a>
+      <div class="nav-tit">Atalhos</div>
+      <div id="atalhos"></div>
+    </nav>
+    <div class="ajuda">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <h4>Modo gravação</h4>
+      <p>Desfoca os ecrãs para gravar vídeos.</p>
+      <button id="privado" aria-pressed="false">Esconder ecrãs</button>
+    </div>
+  </aside>
+
+  <main class="palco">
+    <header class="barra-topo">
+      <div><div class="migalhas">Páginas / <b class="v-nome">Painel base</b></div><h1 class="v-nome">Painel base</h1></div>
+      <nav class="vistas so-tel" aria-label="Páginas"><a href="#base" data-vista="base"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel base</a><a href="#pcs" data-vista="pcs"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>PCs</a><a href="#geral" data-vista="geral"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Geral</a></nav>
+      <div class="direita"><button class="botao perigo" id="b-tudo" title="Desligar vários PCs de uma vez">Desligar tudo</button><button class="botao so-tel" id="privado2">Esconder ecrãs</button><span id="hora">—</span><span class="pilula" id="resumo"><i></i><span>—</span></span></div>
+    </header>
+
+    <section class="grelha v-base" id="sec-resumo" aria-label="Resumo">
+      <div class="cartao stat c3" style="--i:0" id="k-ligados"><div><div class="r">PCs ligados</div><div class="v">—</div><div class="d">&nbsp;</div></div><div class="caixa-ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></div></div>
+      <div class="cartao stat c3" style="--i:1" id="k-cpu"><div><div class="r">CPU média</div><div class="v">—</div><div class="d">dos PCs ligados</div></div><div class="caixa-ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div></div>
+      <div class="cartao stat c3" style="--i:2" id="k-mem"><div><div class="r">Memória média</div><div class="v">—</div><div class="d">dos PCs ligados</div></div><div class="caixa-ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7v10M12 7v10M17 7v10"/></svg></div></div>
+      <div class="cartao stat c3" style="--i:3" id="k-acao"><div><div class="r">Última ação</div><div class="v">—</div><div class="d">&nbsp;</div></div><div class="caixa-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div></div>
+    </section>
+
+    <section class="grelha v-base" id="sec-boas">
+      <div class="cartao ola c6" style="--i:4">
+        <div><div class="sub">Bem-vindo de volta,</div><h2>Os teus PCs</h2><p id="ola-txt">A ler o estado da rede…</p></div>
+        <a href="#pcs" data-vista="pcs">Ver os ecrãs <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="cartao medidor c3" style="--i:5">
+        <div class="cab"><div class="tit">Ligados</div><div class="sub">Agora mesmo</div></div>
+        <div class="anel"><svg viewBox="0 0 170 170"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0075ff"/><stop offset="1" stop-color="#21d4fd"/></linearGradient></defs><circle class="fundo" cx="85" cy="85" r="75" fill="none"/><circle class="arco" id="arco-lig" cx="85" cy="85" r="75" fill="none" stroke="url(#gA)" stroke-linecap="round"/></svg>
+          <div class="meio"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div></div></div>
+        <div class="rodape-med"><small>0</small><div><strong id="m-lig">—</strong><div class="sub" style="font-size:12px">ligados</div></div><small id="m-lig-max">—</small></div>
+      </div>
+      <div class="cartao medidor c3" style="--i:6">
+        <div class="cab"><div class="tit">Memória</div><div class="sub">Média dos ligados</div></div>
+        <div class="anel"><svg viewBox="0 0 170 170"><defs><linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4318ff"/><stop offset="1" stop-color="#21d4fd"/></linearGradient></defs><circle class="fundo" cx="85" cy="85" r="75" fill="none"/><circle class="arco" id="arco-mem" cx="85" cy="85" r="75" fill="none" stroke="url(#gB)" stroke-linecap="round"/></svg>
+          <div class="meio"><div class="ic" style="background:#4318ff"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7v10M12 7v10M17 7v10"/></svg></div></div></div>
+        <div class="rodape-med"><small>0%</small><div><strong id="m-mem">—</strong><div class="sub" style="font-size:12px">em uso</div></div><small>100%</small></div>
+      </div>
+    </section>
+
+    <section class="pcs v-pcs" id="pcs" aria-label="Os PCs"></section>
+
+    <section class="v-geral" id="sec-geral" aria-label="Painel geral">
+      <div class="geral-cab"><div><div class="tit">Painel geral</div><div class="sub">A TV e os outros aparelhos da casa · o estado atualiza sozinho</div></div><span class="sub" id="g-hora"></span></div>
+      <div class="geral" id="geral"></div>
+    </section>
+
+    <section class="grelha v-base" id="sec-fim">
+      <div class="cartao c5" style="--i:8"><div class="tit">Atividade</div><div class="sub">Últimas ações no painel</div><ul class="linha-tempo" id="atividade"></ul></div>
+      <div class="cartao c7" id="c-tabela" style="--i:9"><div class="tit">Estado dos PCs</div><div class="sub">Atualiza a cada 8 segundos</div>
+        <div class="tabela-envolta"><table><thead><tr><th>PC</th><th>Estado</th><th>CPU</th><th>Memória</th><th>Disco</th><th>Placa gráfica</th><th>Ligado há</th><th>Últimas 6 h</th></tr></thead><tbody id="tabela"></tbody></table></div></div>
+    </section>
+
+    <footer class="pe"><span>© 2026, feito para a <b>KCU</b> · só pela rede do Tailscale</span><span>Imagens a cada 1,5 s · vista grande em vídeo contínuo</span></footer>
+  </main>
+</div>
+
+<dialog id="grande" aria-label="Ecrã em grande">
+  <div class="cab"><h3 id="g-nome"></h3><div style="display:flex;gap:10px"><button class="botao azul" id="g-abrir"></button><button class="botao" id="g-fechar">Fechar</button></div></div>
+  <div class="tela"><img id="g-img" alt=""></div>
+</dialog>
+<dialog id="confirmar">
+  <h3><span id="c-verbo">Desligar</span> <span id="c-nome"></span>?</h3>
+  <p class="aviso" id="c-aviso"></p>
+  <p><span id="c-quando">Desliga</span> daqui a 30 segundos e dá para cancelar. Para confirmar, escreve o nome do PC:</p>
+  <input id="c-escrito" autocomplete="off" aria-label="Nome do PC">
+  <div class="linha"><button class="botao" id="c-nao">Não</button><button class="botao perigo" id="c-sim">Desligar</button></div>
+</dialog>
+<dialog id="h24" aria-label="Últimas 24 horas">
+  <div class="cab"><h3>Últimas 24 h · <span id="h-nome"></span></h3><button class="botao" id="h-fechar">Fechar</button></div>
+  <div class="leg"><span><i style="background:#21d4fd"></i>CPU</span><span><i style="background:#9f7aea"></i>Memória</span><span><i style="background:#ffb547"></i>Disco</span><span id="h-nota"></span></div>
+  <svg id="h-svg" viewBox="0 0 900 260" preserveAspectRatio="none" role="img" aria-label="Gráfico das últimas 24 horas"></svg>
+</dialog>
+<dialog id="tudo" aria-label="Desligar tudo">
+  <h3>Desligar tudo</h3>
+  <p>Cada PC marcado desliga daqui a 30 segundos e dá para cancelar. O PC de jogos vem desmarcado: é o servidor de IA.</p>
+  <div id="t-lista"></div>
+  <div id="t-conf"><p>Para confirmar, escreve <b>desligar tudo</b>:</p><input class="escrito" id="t-escrito" autocomplete="off" aria-label="Confirmar"></div>
+  <div class="linha"><button class="botao" id="t-nao">Fechar</button><button class="botao" id="t-cancelar" hidden>Cancelar tudo</button><button class="botao perigo" id="t-sim" disabled>Desligar</button></div>
+</dialog>
+<dialog id="processos" aria-label="Processos">
+  <div class="cab"><h3>Processos · <span id="p-nome"></span></h3><button class="botao" id="p-fechar">Fechar</button></div>
+  <p class="nota" id="p-nota">Os programas que mais gastam agora, juntos por nome. Atualiza a cada 3 s; a memória é aproximada.</p>
+  <table><thead><tr><th>Programa</th><th class="ord" data-o="cpu">CPU</th><th class="ord" data-o="mem_mb">Memória</th><th></th></tr></thead><tbody id="p-lista"></tbody></table>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const I = {
+  ecra: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  grande: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  ligar: '<svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
+  seta: '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  mac: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M9 20h6M12 16v4"/><circle cx="12" cy="10" r="1.5"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+  mem: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 7v10M12 7v10M17 7v10"/></svg>',
+  hora: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  disco: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+  gpu: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M15 10h4M15 14h4M6 17v3M10 17v3"/></svg>',
+  mais: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>',
+  reiniciar: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+  lua: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  rede: '<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></svg>',
+  cadeado: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+};
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[<&"]/g, c => ({ "<": "&lt;", "&": "&amp;", '"': "&quot;" }[c]));
+const cartoes = {};
+const aLigar = {}; // PCs a quem se mandou ligar (id -> quando), para avisar quando responderem
+let antes = null;  // estado anterior de cada PC, para avisar quando muda
+let dados = { pcs: [], atalhos: [], atividade: [] };
+let grandeId = null, grandeT = null;
+
+function toast(t, s = "") { const m = $("#toast"); m.innerHTML = "<i></i>"; m.append(t); m.dataset.s = s; m.classList.add("ver"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("ver"), 5200); }
+// contagem de 30 s no cartao (desligar/reiniciar); null esconde
+function contagem(c, qual) {
+  clearInterval(c._ct);
+  if (!qual) { c.contagem.hidden = true; return; }
+  const fim = Date.now() + 30000, txt = qual === "reiniciar" ? "Reinicia" : "Desliga";
+  const passo = () => { const r = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); c.cx.textContent = r ? `${txt} daqui a ${r} s` : `${txt} agora…`;
+    c.bcx.style.width = (r / 30 * 100) + "%"; if (!r) { clearInterval(c._ct); setTimeout(() => c.contagem.hidden = true, 8000); } };
+  c.contagem.hidden = false; passo(); c._ct = setInterval(passo, 1000);
+}
+function tempo(s) { if (s == null) return "—"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`; }
+function haQuanto(iso) { const t = Date.parse(iso); if (!t || t < 946684800000) return ""; const s = (Date.now() - t) / 1000; return s < 90 ? "agora mesmo" : s < 3600 ? `há ${Math.round(s / 60)} min` : s < 172800 ? `há ${Math.round(s / 3600)} h` : `há ${Math.round(s / 86400)} dias`; }
+const nivel = v => v >= 90 ? "falha" : v >= 70 ? "atencao" : "ok";
+const hhmm = iso => new Date(iso).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+const icone = pc => /mac/i.test(pc.nome) ? I.mac : I.ecra;
+
+function privado(sim) {
+  document.body.classList.toggle("privado", sim); localStorage.setItem("kcu-painel-privado", sim ? "1" : "");
+  for (const b of [$("#privado"), $("#privado2")]) { b.setAttribute("aria-pressed", sim); b.textContent = sim ? "Mostrar ecrãs" : "Esconder ecrãs"; }
+}
+privado(!!localStorage.getItem("kcu-painel-privado"));
+$("#privado").onclick = $("#privado2").onclick = () => privado(!document.body.classList.contains("privado"));
+
+async function acao(qual, pc) {
+  try {
+    const r = await fetch(`/${qual}/${encodeURIComponent(pc.id)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN } });
+    if (r.status === 204) {
+      toast({ ligar: `A ligar ${pc.nome}: deve responder em 1 a 2 minutos.`, desligar: `${pc.nome} desliga daqui a 30 s.`, reiniciar: `${pc.nome} reinicia daqui a 30 s.`,
+              cancelar: `Cancelado: ${pc.nome} fica ligado.`, "cancelar-auto": `Ação automática de ${pc.nome} cancelada.`, suspender: `${pc.nome} vai suspender.`, bloquear: `Ecrã de ${pc.nome} bloqueado.` }[qual],
+            { ligar: "v", cancelar: "a", desligar: "r", reiniciar: "a" }[qual] || "");
+      if (qual === "desligar" || qual === "reiniciar") contagem(cartoes[pc.id], qual);
+      if (qual === "ligar") aLigar[pc.id] = Date.now();
+      estados();
+    } else toast(`${pc.nome}: ${await r.text() || "erro " + r.status}`);
+  } catch (e) { toast("Sem ligação ao painel."); }
+}
+function pedirDesligar(pc, qual) {
+  const d = $("#confirmar"), campo = $("#c-escrito"), sim = $("#c-sim"), verbo = qual === "reiniciar" ? "Reiniciar" : "Desligar";
+  $("#c-verbo").textContent = verbo; sim.textContent = verbo; $("#c-quando").textContent = qual === "reiniciar" ? "Reinicia" : "Desliga";
+  $("#c-nome").textContent = pc.nome; $("#c-aviso").textContent = pc.aviso || "";
+  campo.value = ""; sim.disabled = true;
+  campo.oninput = () => sim.disabled = campo.value.trim().toLowerCase() !== pc.nome.toLowerCase();
+  sim.onclick = () => { d.close(); acao(qual, pc); };
+  $("#c-nao").onclick = () => d.close();
+  d.showModal(); campo.focus();
+}
+const abrir = pc => window.open(`/abrir/${encodeURIComponent(pc.id)}`, "_blank", "noopener");
+function verGrande(pc) {
+  grandeId = pc.id; $("#g-nome").textContent = pc.nome;
+  const b = $("#g-abrir"); b.innerHTML = I.ecra + "Controlar"; b.onclick = () => abrir(pc);
+  // vídeo contínuo (MJPEG) pelo servidor do painel: a chave do PC nunca chega ao browser
+  $("#g-img").src = `/fluxo/${encodeURIComponent(pc.id)}?w=1920&_=${Date.now()}`; $("#grande").showModal();
+}
+// ---- as tres paginas: #base, #pcs e #geral (o endereco guarda a escolha; voltar atras funciona)
+const NOMES = { base: "Painel base", pcs: "PCs", geral: "Painel geral" };
+function vista() {
+  const v = { "#pcs": "pcs", "#geral": "geral" }[location.hash] || "base";
+  document.body.dataset.vista = v;
+  document.querySelectorAll("[data-vista]").forEach(a => { if (a.tagName === "A" && !a.closest(".ola")) { a.classList.toggle("ativo", a.dataset.vista === v); a.toggleAttribute("aria-current", a.dataset.vista === v); } });
+  document.querySelectorAll(".v-nome").forEach(e => e.textContent = NOMES[v]);
+  if (v === "pcs") setTimeout(imagens);  // depois do resto do script (as variaveis das imagens vem mais abaixo)
+  if (v === "geral") setTimeout(geral);
+}
+addEventListener("hashchange", () => { vista(); scrollTo(0, 0); });
+vista();
+
+// ---- graficos: linha com falhas (null = PC desligado nesse intervalo); valores de 0 a 100 %
+const vel = k => k == null ? "—" : k >= 1024 ? `${(k / 1024).toFixed(1).replace(".", ",")} MB/s` : `${Math.round(k)} KB/s`;
+function linha(el, v, w, h) {
+  let d = "", ant = false;
+  v.forEach((x, i) => { if (x == null) { ant = false; return; } const X = (i + .5) * w / v.length, Y = h - 2 - Math.min(100, x) / 100 * (h - 4);
+    d += `${ant ? "L" : "M"}${X.toFixed(1)},${Y.toFixed(1)}`; ant = true; });
+  el.setAttribute("d", d);
+}
+async function ver24(pc) {
+  const s = $("#h-svg"), W = 900, H = 240; $("#h-nome").textContent = pc.nome; $("#h-nota").textContent = "a carregar…"; s.innerHTML = ""; $("#h24").showModal();
+  try {
+    const d = await (await fetch(`/api/historico/${encodeURIComponent(pc.id)}`)).json();
+    let g = "";
+    for (const p of [25, 50, 75]) g += `<line class="grade" x1="0" x2="${W}" y1="${H - 2 - p / 100 * (H - 4)}" y2="${H - 2 - p / 100 * (H - 4)}"/><text x="4" y="${H - 6 - p / 100 * (H - 4)}">${p}%</text>`;
+    for (let i = 0; i <= 24; i += 6) { const x = i / 24 * W, t = new Date((d.fim - (24 - i) * 3600) * 1000); g += `<text x="${Math.min(W - 34, Math.max(2, x - 16))}" y="258">${t.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}</text>`; }
+    s.innerHTML = g + '<path class="lin ld"/><path class="lin lm"/><path class="lin lc"/>';
+    linha(s.querySelector(".ld"), d.disco, W, H); linha(s.querySelector(".lm"), d.mem, W, H); linha(s.querySelector(".lc"), d.cpu, W, H);
+    const n = d.cpu.filter(x => x != null).length;
+    $("#h-nota").textContent = n ? "falhas = desligado ou sem resposta" : "ainda sem dados (o painel guarda uma leitura por minuto)";
+  } catch (e) { $("#h-nota").textContent = "Sem ligação ao painel."; }
+}
+$("#h-fechar").onclick = () => $("#h24").close();
+
+// ---- desligar tudo: so os marcados; mostra quem aceitou ou falhou; «Cancelar tudo» so cancela estes
+let loteTudo = [];
+$("#b-tudo").onclick = () => {
+  const lista = dados.pcs.filter(p => p.pode_desligar && p.estado === "ligado");
+  loteTudo = [];
+  $("#t-lista").innerHTML = lista.length ? lista.map(p => `<label><input type="checkbox" value="${esc(p.id)}"${p.id === "jogos" ? "" : " checked"}>${esc(p.nome)}<span class="r" data-r="${esc(p.id)}"></span></label>`).join("")
+    : '<p>Não há PCs ligados que se possam desligar daqui.</p>';
+  $("#t-escrito").value = ""; $("#t-sim").disabled = true; $("#t-sim").hidden = false; $("#t-conf").hidden = !lista.length; $("#t-cancelar").hidden = true;
+  $("#tudo").showModal(); if (lista.length) $("#t-escrito").focus();
+};
+$("#t-escrito").oninput = () => $("#t-sim").disabled = $("#t-escrito").value.trim().toLowerCase() !== "desligar tudo" || !$("#t-lista").querySelector("input:checked");
+$("#t-lista").onchange = () => $("#t-escrito").oninput();
+$("#t-sim").onclick = async () => {
+  const ids = [...$("#t-lista").querySelectorAll("input:checked")].map(i => i.value);
+  $("#t-sim").hidden = true; $("#t-conf").hidden = true; $("#t-lista").querySelectorAll("input").forEach(i => i.disabled = true);
+  for (const id of ids) {
+    const pc = dados.pcs.find(p => p.id === id), r = $(`#t-lista [data-r="${CSS.escape(id)}"]`);
+    try { const x = await fetch(`/desligar/${encodeURIComponent(id)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN } });
+          if (x.status === 204) { loteTudo.push(id); r.textContent = "✅ desliga daqui a 30 s"; contagem(cartoes[id], "desligar"); } else r.textContent = `❌ não aceitou (${x.status})`; }
+    catch (e) { r.textContent = "❌ sem ligação"; }
+  }
+  $("#t-cancelar").hidden = !loteTudo.length; toast(`${loteTudo.length} de ${ids.length} PCs vão desligar daqui a 30 s.`, "r");
+  setTimeout(() => { $("#t-cancelar").hidden = true; loteTudo = []; }, 30000);
+  estados();
+};
+$("#t-cancelar").onclick = async () => {
+  const lote = loteTudo; loteTudo = []; $("#t-cancelar").hidden = true;
+  for (const id of lote) { contagem(cartoes[id], null); const r = $(`#t-lista [data-r="${CSS.escape(id)}"]`);
+    try { const x = await fetch(`/cancelar/${encodeURIComponent(id)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN } }); r.textContent = x.status === 204 ? "↩ cancelado" : `❌ não cancelou (${x.status})`; }
+    catch (e) { r.textContent = "❌ sem ligação"; } }
+  toast("Cancelado: os PCs ficam ligados.", "a"); estados();
+};
+$("#t-nao").onclick = () => $("#tudo").close();
+
+// ---- processos pesados: tabela atualizada enquanto a janela esta aberta; Fechar pede confirmacao (2.º clique)
+let procPc = null, procOrdem = localStorage.getItem("kcu-painel-ordem") || "cpu", procLista = [], procT = null, procConf = null;
+const tam = mb => mb >= 1024 ? `≈ ${(mb / 1024).toFixed(1).replace(".", ",")} GB` : `≈ ${mb} MB`;
+function pintarProcessos() {
+  document.querySelectorAll("#processos th.ord").forEach(th => th.classList.toggle("sel", th.dataset.o === procOrdem));
+  const l = [...procLista].sort((a, b) => b[procOrdem] - a[procOrdem]).slice(0, 5);
+  $("#p-lista").innerHTML = l.length ? l.map(p => {
+    const conf = procConf && procConf.nome === p.nome, forcar = conf && procConf.forcar;
+    return `<tr><td class="prog" title="${esc(p.nome)}">${esc(p.nome)}${p.n > 1 ? `<small>×${p.n}</small>` : ""}</td>
+      <td class="num">${String(p.cpu).replace(".", ",")}%</td><td class="num">${tam(p.mem_mb)}</td>
+      <td class="fim"><button class="botao perigo${conf ? " confirma" : ""}" data-n="${esc(p.nome)}">${conf ? (forcar ? "Forçar mesmo?" : `Fechar ${p.n > 1 ? p.n + " processos" : ""}?`) : (p.forcar ? "Forçar" : "Fechar")}</button></td></tr>`;
+  }).join("") : `<tr><td colspan="4" class="vazio">${procLista.vazio || "A medir… (demora 1 s)"}</td></tr>`;
+}
+async function lerProcessos() {
+  clearTimeout(procT); if (!procPc) return;
+  try { const r = await fetch(`/processos/${encodeURIComponent(procPc.id)}`); const fv = procLista.filter(p => p.forcar).map(p => p.nome);
+        if (r.ok) { procLista = (await r.json()).processos; procLista.forEach(p => p.forcar = fv.includes(p.nome)); if (!procLista.length) procLista.vazio = "Nada a gastar de momento."; }
+        else procLista = Object.assign([], { vazio: "O PC não respondeu." }); }
+  catch (e) { procLista = Object.assign([], { vazio: "Sem ligação ao painel." }); }
+  if (procPc) { pintarProcessos(); procT = setTimeout(lerProcessos, 3000); }
+}
+function verProcessos(pc) {
+  procPc = pc; procLista = []; procConf = null; $("#p-nome").textContent = pc.nome;
+  $("#p-nota").textContent = "Os programas que mais gastam agora, juntos por nome. Atualiza a cada 3 s; a memória é aproximada."
+    + (/mac/i.test(pc.id) ? " No Mac, Fechar não pergunta se queres guardar." : "");
+  pintarProcessos(); $("#processos").showModal(); lerProcessos();
+}
+async function fecharPrograma(nome, forcar) {
+  const pc = procPc; procConf = null; pintarProcessos();
+  try {
+    const r = await fetch(`/terminar/${encodeURIComponent(pc.id)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify({ nome, forcar }) });
+    if (r.status === 404) { toast(`${nome} já não está aberto.`); }
+    else if (!r.ok) { toast(r.status === 400 ? `${nome} é do sistema: não se fecha daqui.` : `${pc.nome} não respondeu (erro ${r.status}).`); }
+    else { const d = await r.json(), p = procLista.find(x => x.nome === nome);
+      if (!d.restam) toast(`${nome} fechado em ${pc.nome}.`, "v");
+      else { toast(`${nome}: ${d.restam} de ${d.havia} processos não fecharam (pode estar a pedir para guardar). Podes forçar.`); if (p) p.forcar = true; } }
+  } catch (e) { toast("Sem ligação ao painel."); }
+  lerProcessos();
+}
+$("#p-lista").onclick = e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  const nome = b.dataset.n, p = procLista.find(x => x.nome === nome), forcar = !!(p && p.forcar);
+  if (procConf && procConf.nome === nome) fecharPrograma(nome, forcar);
+  else { procConf = { nome, forcar }; pintarProcessos(); setTimeout(() => { if (procConf && procConf.nome === nome) { procConf = null; pintarProcessos(); } }, 4000); }
+};
+document.querySelectorAll("#processos th.ord").forEach(th => th.onclick = () => { procOrdem = th.dataset.o; localStorage.setItem("kcu-painel-ordem", procOrdem); pintarProcessos(); });
+$("#p-fechar").onclick = () => $("#processos").close();
+$("#processos").addEventListener("close", () => { procPc = null; clearTimeout(procT); });
+document.addEventListener("pointerdown", e => {
+  document.querySelectorAll(".mais[open]").forEach(m => { if (!m.querySelector(".lista").contains(e.target) && !m.querySelector("summary").contains(e.target)) { m.open = false; m.querySelector("summary").focus({ preventScroll: true }); } });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".mais[open]").forEach(m => { m.open = false; m.querySelector("summary").focus(); }); });
+// app instalavel no telemovel: o service worker nao guarda nada nem interceta pedidos (o painel mostra sempre o estado real)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+$("#grande").addEventListener("close", () => { grandeId = null; clearTimeout(grandeT); $("#g-img").removeAttribute("src"); });
+$("#g-fechar").onclick = () => $("#grande").close();
+
+function criar(pc, i) {
+  const el = document.createElement("article");
+  el.className = "cartao pc"; el.style.setProperty("--i", 7 + i);
+  el.innerHTML = `
+    <div class="pc-cab"><div class="esq"><div class="caixa-ic">${icone(pc)}</div><div><div class="nome"></div><div class="desc"></div></div></div>
+      <span class="estado"><i></i><span class="et"></span></span></div>
+    <div class="ecra" role="button" tabindex="0" aria-label="Ver o ecrã em grande">
+      <img class="fora" alt=""><img class="fora" alt=""><div class="vazio-ecra"></div>
+      <div class="sobre"><span class="vivo"><i></i>AO VIVO</span><span class="idade"></span></div>
+    </div>
+    <div class="metricas">
+      <div class="m"><div class="rr"><span class="mi">${I.cpu}</span>CPU</div><div class="v mc">—</div><div class="barra"><b class="bc"></b></div></div>
+      <div class="m"><div class="rr"><span class="mi">${I.mem}</span>Memória</div><div class="v mm">—</div><div class="barra"><b class="bm"></b></div></div>
+      <div class="m"><div class="rr"><span class="mi">${I.disco}</span>Disco</div><div class="v md">—</div><div class="barra"><b class="bd"></b></div></div>
+      <div class="m"><div class="rr"><span class="mi">${I.gpu}</span>Placa</div><div class="v mg">—</div><div class="barra"><b class="bg"></b></div></div>
+      <div class="m"><div class="rr"><span class="mi">${I.hora}</span>Ligado há</div><div class="v ml">—</div></div>
+      <div class="m"><div class="rr"><span class="mi">${I.rede}</span>Rede</div><div class="v mr">—</div></div>
+    </div>
+    <div class="hist" role="button" tabindex="0" title="Ver as últimas 24 horas">
+      <div class="leg"><div><i style="background:#21d4fd"></i>CPU</div><div><i style="background:#9f7aea"></i>Memória</div><div>últimas 6 h · tocar para 24 h</div></div>
+      <svg viewBox="0 0 480 34" preserveAspectRatio="none" aria-hidden="true"><path class="lc"/><path class="lm"/></svg></div>
+    <div class="acoes">
+      <button class="botao azul b-abrir">${I.ecra}Abrir ecrã</button>
+      <button class="botao b-grande">${I.grande}Ver em grande</button>
+      <button class="botao verde b-ligar">${I.ligar}Ligar</button>
+      <button class="botao perigo b-desligar">${I.ligar}Desligar</button>
+      <details class="mais"><summary class="botao">${I.mais}Mais</summary><div class="lista">
+        <button data-a="processos">${I.cpu}Processos<small>o que gasta</small></button>
+        <button data-a="reiniciar">${I.reiniciar}Reiniciar<small>30 s</small></button>
+        <button data-a="suspender">${I.lua}Suspender<small>já</small></button>
+        <button data-a="bloquear">${I.cadeado}Bloquear ecrã<small>já</small></button></div></details>
+    </div>
+    <div class="contagem" hidden><div class="ct"><span class="cx"></span><div class="barra"><b></b></div></div><button class="botao b-cancelar">Cancelar</button></div>
+    <div class="auto" hidden><span class="ax"></span><button class="botao b-cancelar-auto">Cancelar</button></div>`;
+  const q = s => el.querySelector(s);
+  const c = { el, ecra: q(".ecra"), imgs: [...el.querySelectorAll(".ecra img")], vez: 0, vazio: q(".vazio-ecra"), estado: q(".estado"), et: q(".et"), vivo: q(".vivo"),
+              idade: q(".idade"), mc: q(".mc"), mm: q(".mm"), ml: q(".ml"), bc: q(".bc"), bm: q(".bm"), md: q(".md"), bd: q(".bd"), mg: q(".mg"), bg: q(".bg"),
+              mr: q(".mr"), hist: q(".hist"), hc: q(".hist .lc"), hm: q(".hist .lm"),
+              mais: q(".mais"), contagem: q(".contagem"), cx: q(".cx"), bcx: q(".contagem .barra b"), auto: q(".auto"), ax: q(".ax"),
+              abrir: q(".b-abrir"), grande: q(".b-grande"), ligar: q(".b-ligar"), desligar: q(".b-desligar"), cancelar: q(".b-cancelar"), ultima: 0 };
+  q(".nome").textContent = pc.nome; q(".desc").textContent = pc.descricao; q(".desc").title = pc.descricao;
+  const atual = () => dados.pcs.find(x => x.id === pc.id);
+  c.abrir.onclick = () => abrir(atual());
+  c.grande.onclick = () => verGrande(atual());
+  c.ecra.onclick = () => { const p = atual(); if (p.tem_imagem && p.estado === "ligado") verGrande(p); else if (p.pode_abrir && p.estado === "ligado") abrir(p); };
+  c.ecra.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.ecra.onclick(); } };
+  c.ligar.onclick = () => acao("ligar", atual());
+  c.hist.onclick = () => ver24(atual());
+  c.hist.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ver24(atual()); } };
+  c.desligar.onclick = () => pedirDesligar(atual(), "desligar");
+  c.cancelar.onclick = () => { contagem(c, null); acao("cancelar", atual()); };
+  q(".b-cancelar-auto").onclick = () => { c.auto.hidden = true; acao("cancelar-auto", atual()); };
+  c.mais.querySelectorAll(".lista button").forEach(b => b.onclick = () => {
+    c.mais.open = false; const p = atual();
+    if (b.dataset.a === "reiniciar") pedirDesligar(p, "reiniciar"); else if (b.dataset.a === "processos") verProcessos(p); else acao(b.dataset.a, p);
+  });
+  c.mais.querySelector("summary").onclick = e => { if (c.mais.getAttribute("aria-disabled") === "true") e.preventDefault(); };
+  if (pc.alternativa && /^https:\/\//.test(pc.alternativa.url)) {
+    const a = document.createElement("a"); a.className = "alt"; a.href = pc.alternativa.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = pc.alternativa.nome + " ↗"; q(".acoes").appendChild(a);
+  }
+  $("#pcs").appendChild(el);
+  return c;
+}
+
+function anel(id, frac) { $(id).style.strokeDashoffset = 471 * (1 - Math.max(0, Math.min(1, frac))); }
+
+function pintar() {
+  dados.pcs.forEach((pc, i) => {
+    const c = cartoes[pc.id] || (cartoes[pc.id] = criar(pc, i));
+    const on = pc.estado === "ligado";
+    c.estado.dataset.s = pc.estado;
+    c.et.textContent = { ligado: "Ligado", desligado: "Desligado", desconhecido: "Sem informação" }[pc.estado];
+    c.abrir.hidden = !pc.pode_abrir; c.abrir.disabled = !on;
+    c.grande.hidden = !pc.tem_imagem; c.grande.disabled = !on;
+    // os botoes de energia estao sempre a vista nos PCs que os tem; apagados quando nao fazem nada agora
+    const energia = pc.pode_ligar || pc.pode_desligar;
+    c.ligar.hidden = !energia; c.ligar.disabled = on || !pc.pode_ligar;
+    c.ligar.title = !pc.pode_ligar ? "Só Wi-Fi: liga-se no botão do próprio PC" : on ? "Já está ligado" : "Liga pela rede (Wake-on-LAN)";
+    c.desligar.hidden = !pc.pode_desligar; c.desligar.disabled = !on;
+    c.desligar.title = on ? "Desliga daqui a 30 s (dá para cancelar)" : "Já está desligado";
+    c.mais.hidden = !pc.pode_desligar && !pc.tem_imagem; c.mais.setAttribute("aria-disabled", !on); if (!on) c.mais.open = false;
+    c.mais.querySelector('[data-a="processos"]').hidden = !pc.tem_imagem;
+    c.mais.querySelector('[data-a="reiniciar"]').hidden = c.mais.querySelector('[data-a="bloquear"]').hidden = !pc.pode_desligar;
+    c.mais.querySelector('[data-a="suspender"]').hidden = !pc.pode_suspender;
+    // ação automática agendada pela vigia do servidor (5 min depois do aviso): contagem e Cancelar
+    const au = (dados.auto || []).find(a => a.pc === pc.id);
+    c.auto.hidden = !au;
+    if (au) { const s = Math.max(0, Math.round(au.quando - Date.now() / 1000)), hm = new Date(au.quando * 1000).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+      c.ax.textContent = (au.acao === "limpar" ? "🔧 Limpo os temporários antigos" : "🔧 Mando o sinal de ligar") + ` sozinho às ${hm}` + (s ? ` (daqui a ${Math.ceil(s / 60)} min)` : " (agora)"); }
+    c.el.querySelector(".metricas").hidden = !pc.tem_imagem;
+    c.hist.hidden = !pc.tem_imagem || !pc.hist;
+    if (pc.hist) { linha(c.hc, pc.hist.cpu, 480, 34); linha(c.hm, pc.hist.mem, 480, 34); }
+    const ac = c.el.querySelector(".acoes"); ac.hidden = ![...ac.children].some(b => !b.hidden);
+    if (!on) {
+      c.imgs.forEach(im => im.classList.add("fora")); c.vivo.classList.remove("sim"); c.idade.textContent = "";
+      c.vazio.hidden = false; c.vazio.innerHTML = `<div class="ic">${I.ligar}</div><span>Desligado${pc.visto ? " · visto " + haQuanto(pc.visto) : ""}</span>`;
+    } else if (!pc.tem_imagem) {
+      c.vazio.hidden = false; c.vazio.innerHTML = `<div class="ic">${icone(pc)}</div><span>${pc.pode_abrir ? "Ecrã disponível em «Abrir ecrã»" : "Sem ecrã ligado ao painel"}</span>`;
+    }
+    const m = pc.metricas;
+    c.mc.innerHTML = m ? `${Math.round(m.cpu)}<small>%</small>` : "—";
+    c.mm.innerHTML = m ? `${m.memoria}<small>%</small><small class="gb"> de ${Math.round(m.memoria_total_gb)} GB</small>` : "—";
+    c.ml.textContent = m ? tempo(m.ligado_s) : "—";
+    const r = m && m.rede;  // agentes antigos nao mandam a rede: «—»
+    c.mr.innerHTML = r ? `${{ cabo: "Cabo", wifi: "Wi-Fi", vpn: "VPN" }[r.tipo] || "Rede"}${r.link_mbps ? `<small>${r.link_mbps >= 1000 ? r.link_mbps / 1000 + " Gb/s" : r.link_mbps + " Mb/s"}</small>` : ""}`
+      + (r.rx_kbs != null ? `<small class="gb">↓ ${vel(r.rx_kbs)} ↑ ${vel(r.tx_kbs)}</small>` : "") : "—";
+    c.bc.style.width = m ? m.cpu + "%" : "0"; c.bc.dataset.s = m ? nivel(m.cpu) : "ok";
+    c.bm.style.width = m ? m.memoria + "%" : "0"; c.bm.dataset.s = m ? nivel(m.memoria) : "ok";
+    const d = m && m.disco, g = m && m.gpu;
+    c.md.innerHTML = d ? `${d.usado}<small>%</small><small class="gb"> ${d.livre_gb} GB livres</small>` : "—";
+    c.bd.style.width = d ? d.usado + "%" : "0"; c.bd.dataset.s = d ? nivel(d.usado) : "ok";
+    c.mg.innerHTML = g ? `${Math.round(g.temp)}<small>°C</small><small class="gb"> ${Math.round(g.uso)}% uso</small>` : "—";
+    c.bg.style.width = g ? Math.min(100, g.temp) + "%" : "0"; c.bg.dataset.s = g ? (g.temp >= 85 ? "falha" : g.temp >= 75 ? "atencao" : "ok") : "ok";
+  });
+  // avisos quando um PC muda de estado (e quando responde depois do Ligar)
+  const agora = Object.fromEntries(dados.pcs.map(p => [p.id, p.estado]));
+  if (antes) for (const p of dados.pcs) {
+    if (antes[p.id] && antes[p.id] !== p.estado && p.estado !== "desconhecido") {
+      if (p.estado === "ligado") { toast(`${p.nome} já está ligado.`, "v"); delete aLigar[p.id]; }
+      else toast(`${p.nome} desligou-se.`, "r");
+    }
+  }
+  for (const [id, t] of Object.entries(aLigar)) if (Date.now() - t > 300000) {
+    delete aLigar[id]; const p = dados.pcs.find(x => x.id === id); if (p && p.estado !== "ligado") toast(`${p.nome} ainda não respondeu ao Ligar.`, "a");
+  }
+  antes = agora;
+  const n = dados.pcs.length, on = dados.pcs.filter(p => p.estado === "ligado"), ms = on.map(p => p.metricas).filter(Boolean);
+  const media = k => ms.length ? Math.round(ms.reduce((a, m) => a + m[k], 0) / ms.length) : null;
+  const cpu = media("cpu"), mem = media("memoria");
+  const k = (id, v, d) => { const e = $(id); e.querySelector(".v").innerHTML = v; if (d != null) e.querySelector(".d").textContent = d; };
+  k("#k-ligados", `${on.length} de ${n}<em${on.length < n ? ' class="m"' : ""}>${on.length === n ? "100%" : "-" + (n - on.length)}</em>`, on.length === n ? "todos a funcionar" : `${n - on.length} desligado${n - on.length > 1 ? "s" : ""}`);
+  k("#k-cpu", cpu == null ? "—" : `${cpu}%<em${cpu >= 70 ? ' class="m"' : ""}>${cpu >= 70 ? "alta" : "normal"}</em>`);
+  k("#k-mem", mem == null ? "—" : `${mem}%<em${mem >= 70 ? ' class="m"' : ""}>${mem >= 70 ? "alta" : "normal"}</em>`);
+  const ult = dados.atividade.find(a => !/^Painel ligado/.test(a.texto));
+  k("#k-acao", ult ? hhmm(ult.quando) : "—", ult ? ult.texto : "nenhuma desde que o painel ligou");
+  const desl = dados.pcs.filter(p => p.estado !== "ligado").map(p => p.nome);
+  $("#ola-txt").innerHTML = on.length === n ? `Os <b>${n} PCs</b> estão ligados e a responder. CPU média de <b>${cpu ?? "—"}%</b>.`
+    : `<b>${on.length} de ${n}</b> ligados. Desligado${desl.length > 1 ? "s" : ""}: <b>${esc(desl.join(", "))}</b>.`;
+  anel("#arco-lig", on.length / Math.max(1, n)); $("#m-lig").textContent = on.length; $("#m-lig-max").textContent = n;
+  anel("#arco-mem", (mem || 0) / 100); $("#m-mem").textContent = mem == null ? "—" : mem + "%";
+  const p = $("#resumo"); p.dataset.s = on.length === n ? "ok" : "atencao"; p.querySelector("span").textContent = `${on.length} de ${n} ligados`;
+  $("#hora").textContent = "atualizado " + dados.hora;
+  const cor = t => /cancelad/i.test(t) ? "a" : /desliga /i.test(t) ? "r" : /ligar/i.test(t) ? "v" : "";
+  const ic = t => /desliga|ligar/i.test(t) ? I.ligar : /Ecrã/.test(t) ? I.ecra : I.hora;
+  $("#atividade").innerHTML = dados.atividade.length ? dados.atividade.slice(0, 7).map(a =>
+    `<li><span class="pt ${cor(a.texto)}">${ic(a.texto)}</span><div><strong>${esc(a.texto)}</strong><time>${hhmm(a.quando)}</time></div></li>`).join("")
+    : `<li><span class="pt">${I.hora}</span><div><strong>Ainda sem ações</strong><time>—</time></div></li>`;
+  $("#tabela").innerHTML = dados.pcs.map(pc => { const m = pc.metricas, ligado = pc.estado === "ligado";
+    const barra = v => `<div class="mini">${Math.round(v)}%<div class="barra"><b style="width:${v}%" data-s="${nivel(v)}"></b></div></div>`;
+    return `<tr><td><div class="nm"><span class="ic">${icone(pc)}</span>${esc(pc.nome)}</div></td>
+      <td><span class="estado" data-s="${pc.estado}"><i></i>${ligado ? "Ligado" : pc.estado === "desligado" ? "Desligado" : "?"}</span></td>
+      <td>${m ? barra(m.cpu) : "—"}</td><td>${m ? barra(m.memoria) : "—"}</td><td>${m && m.disco ? barra(m.disco.usado) + `<small class="gb">${m.disco.livre_gb} GB livres</small>` : "—"}</td>
+      <td>${m && m.gpu ? `${Math.round(m.gpu.temp)} °C · ${Math.round(m.gpu.uso)}%` : "—"}</td><td>${m ? tempo(m.ligado_s) : "—"}</td>
+      <td>${pc.tem_imagem && pc.hist ? `<svg class="tmini" data-id="${esc(pc.id)}" viewBox="0 0 120 28" preserveAspectRatio="none" role="button" tabindex="0" aria-label="Ver as últimas 24 h de ${esc(pc.nome)}"><path class="lc"/><path class="lm"/></svg>` : "—"}</td></tr>`; }).join("");
+  $("#tabela").querySelectorAll(".tmini").forEach(s => { const pc = dados.pcs.find(p => p.id === s.dataset.id);
+    linha(s.querySelector(".lc"), pc.hist.cpu, 120, 28); linha(s.querySelector(".lm"), pc.hist.mem, 120, 28);
+    s.onclick = () => ver24(pc); s.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ver24(pc); } }; });
+  if (!$("#atalhos").childElementCount) $("#atalhos").innerHTML = dados.atalhos.map(a =>
+    `<a href="${encodeURI(a.url)}" target="_blank" rel="noopener noreferrer"><span class="ic">${I.seta}</span>${esc(a.nome)}</a>`).join("");
+}
+
+async function estados() { try { const r = await fetch("/api/painel"); if (r.ok) { dados = await r.json(); pintar(); } } catch (e) {} }
+let aCarregar = false;  // nunca dois pedidos de imagens ao mesmo tempo
+async function imagens() {
+  if (document.visibilityState !== "visible" || aCarregar || document.body.dataset.vista !== "pcs") return;
+  aCarregar = true;
+  try { await imagensJa(); } finally { aCarregar = false; }
+}
+async function imagensJa() {
+  await Promise.all(dados.pcs.filter(p => p.tem_imagem && p.estado === "ligado").map(async pc => {
+    const c = cartoes[pc.id];
+    try {
+      // tamanho real do cartão neste ecrã (com a densidade do ecrã), em degraus de 160 px, entre 640 e 1280
+      const w = Math.min(1280, Math.max(640, Math.ceil((c.ecra.clientWidth || 640) * (window.devicePixelRatio || 1) / 160) * 160));
+      const r = await fetch(`/imagem/${encodeURIComponent(pc.id)}?w=${w}&_=${Date.now()}`);
+      if (!r.ok) { if (!c.ultima) { c.vazio.hidden = false; c.vazio.innerHTML = `<div class="ic">${I.ecra}</div><span>Ecrã bloqueado ou sem imagem</span>`; } c.vivo.classList.remove("sim"); return; }
+      const url = URL.createObjectURL(await r.blob());
+      const nova = c.imgs[c.vez ^ 1], velha = c.imgs[c.vez];
+      nova.onload = () => { nova.classList.remove("fora"); velha.classList.add("fora"); c.vez ^= 1; setTimeout(() => { if (velha.src.startsWith("blob:")) URL.revokeObjectURL(velha.src); }, 900); };
+      nova.src = url; nova.alt = "Ecrã de " + pc.nome;
+      c.vazio.hidden = true; c.ultima = Date.now(); c.vivo.classList.add("sim");
+    } catch (e) { c.vivo.classList.remove("sim"); }
+  }));
+}
+// ---- Painel geral (09/12): um cartao por aparelho, desenhado so com o que o servidor manda (dispositivos.py):
+// estado, linhas (rotulo/valor), nota e acoes. Aparelho novo = entrada em dispositivos.json (+ controlador), nada aqui.
+const IG = {
+  tv: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M9 2l3 3 3-3"/></svg>',
+  ar: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="8" rx="2"/><path d="M6 9h12M7 16c0 1.5-1 2-1 3M12 16v4M17 16c0 1.5 1 2 1 3"/></svg>',
+  telemovel: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  aparelho: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg>',
+  "vol-menos": '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 12h4"/></svg>',
+  "vol-mais": '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 12h4M19 10v4"/></svg>',
+  mudo: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 10 4 4M21 10l-4 4"/></svg>',
+  casa: '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>',
+  ligar: I.ligar,
+};
+const ESTADO_AP = { ligado: "Ligada", desligado: "Desligada", desconhecido: "?", "a-ler": "A ler…", "por-configurar": "Por instalar", "em-breve": "Em breve" };
+const apCartoes = {};
+function apCartao(d, i) {
+  const el = document.createElement("article");
+  el.className = "cartao ap"; el.style.setProperty("--i", i);
+  el.innerHTML = `<div class="pc-cab"><div class="esq"><div class="caixa-ic">${IG[d.icone] || IG.aparelho}</div><div><div class="nome"></div><div class="desc"></div></div></div>
+      <span class="estado"><i></i><span class="et"></span></span></div>
+    <div class="linhas" hidden></div><div class="nota"></div><div class="acoes"></div><div class="lido"></div>`;
+  el.querySelector(".nome").textContent = d.nome; el.querySelector(".desc").textContent = d.descricao;
+  $("#geral").appendChild(el);
+  return apCartoes[d.id] = { el, tipo: d.tipo, acoes: "" };
+}
+async function apAcao(d, a, b) {
+  if (a.confirmar && !confirm(a.confirmar)) return;
+  b.classList.add("ocupado");
+  try {
+    const r = await fetch(`/geral/${encodeURIComponent(d.id)}/${encodeURIComponent(a.id)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN } });
+    if (r.status === 204) toast(`${d.nome}: ${a.texto} enviado.`, "v"); else toast(await r.text() || `${d.nome}: erro ${r.status}`, "r");
+  } catch (e) { toast("Sem ligação ao painel."); }
+  b.classList.remove("ocupado"); setTimeout(geral, 1500);
+}
+function pintarGeral(lista) {
+  const vistos = new Set();
+  lista.forEach((d, i) => {
+    vistos.add(d.id);
+    const c = apCartoes[d.id] && apCartoes[d.id].tipo === d.tipo ? apCartoes[d.id] : (apCartoes[d.id]?.el.remove(), apCartao(d, i));
+    const q = s => c.el.querySelector(s);
+    c.el.dataset.s = d.estado;
+    q(".estado").dataset.s = d.estado; q(".et").textContent = ESTADO_AP[d.estado] || d.estado;
+    q(".linhas").hidden = !d.linhas.length;
+    q(".linhas").innerHTML = d.linhas.map(l => `<div><div class="rr">${esc(l.r)}</div><div class="v" title="${esc(l.v)}">${esc(l.v)}</div></div>`).join("");
+    q(".nota").textContent = d.nota || "";
+    q(".lido").textContent = d.lido ? `lido às ${d.lido}` : "";
+    const chave = JSON.stringify(d.acoes);  // so refaz os botoes quando mudam (nao perde o "a enviar")
+    if (chave !== c.acoes) {
+      c.acoes = chave; const box = q(".acoes"); box.innerHTML = ""; box.hidden = !d.acoes.length;
+      d.acoes.forEach(a => { const b = document.createElement("button"); b.className = "botao " + (a.estilo || ""); b.disabled = !a.ativa;
+        b.innerHTML = (IG[a.icone] || "") + esc(a.texto); b.onclick = () => apAcao(d, a, b); box.appendChild(b); });
+    }
+  });
+  for (const id of Object.keys(apCartoes)) if (!vistos.has(id)) { apCartoes[id].el.remove(); delete apCartoes[id]; }
+  if (!lista.length) $("#geral").innerHTML = `<div class="cartao ap"><div class="nota">Ainda não há aparelhos no Painel geral.</div></div>`;
+}
+async function geral() {
+  if (document.visibilityState !== "visible" || document.body.dataset.vista !== "geral") return;
+  try { const r = await fetch("/api/geral"); if (r.ok) { const j = await r.json(); pintarGeral(j.dispositivos); $("#g-hora").textContent = "atualizado " + j.hora; } } catch (e) {}
+}
+setInterval(geral, 5000);
+setInterval(() => Object.values(cartoes).forEach(c => { if (c.ultima) c.idade.textContent = `há ${Math.round((Date.now() - c.ultima) / 1000)} s`; }), 1000);
+estados().then(imagens);
+setInterval(estados, 8000);
+setInterval(imagens, 1500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { estados(); imagens(); geral(); } });
+</script>
+</body>
+</html>

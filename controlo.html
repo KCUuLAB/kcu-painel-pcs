@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0e12">
+<title>__NOME__</title>
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<style>
+  /* mesmo desenho do KCU Janelas (pagina do ecra inteiro), aqui pelo Painel dos PCs */
+  :root{--c:#0075ff;--vidro:rgba(24,25,33,.72);--linha:rgba(255,255,255,.09);--txt:#e6e6ee;--fraco:#8d8d9a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;color:var(--txt);font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;background:#0d0e12}
+  #fundo{position:fixed;inset:0;transition:background .5s}
+  body[data-fundo=aurora] #fundo{background:
+    radial-gradient(60% 70% at 12% 8%,color-mix(in srgb,var(--c) 42%,transparent),transparent 70%),
+    radial-gradient(50% 60% at 92% 95%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%),
+    radial-gradient(40% 40% at 70% 20%,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%),#0d0e12}
+  body[data-fundo=liso] #fundo{background:color-mix(in srgb,var(--c) 10%,#16171d)}
+  body[data-fundo=preto] #fundo{background:#000}
+  #barra{position:fixed;top:10px;left:10px;right:10px;height:50px;display:flex;align-items:center;gap:8px;padding:0 8px 0 7px;
+    background:var(--vidro);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid var(--linha);border-radius:16px;z-index:3;transition:transform .3s,opacity .3s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  body.semBarra #barra{transform:translateY(-80px);opacity:0;pointer-events:none}
+  #ico{width:36px;height:36px;border-radius:10px;padding:4px;background:color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.05));flex:none;object-fit:contain}
+  #tit{min-width:0;margin-right:auto;line-height:1.25}
+  #tit b{display:block;color:#fff;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sub{font-size:11.5px;color:var(--fraco);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  #luz{width:7px;height:7px;border-radius:50%;background:#666;flex:none;transition:background .3s}
+  #luz.ok{background:#3ccf8e;box-shadow:0 0 0 3px rgba(60,207,142,.18)}
+  #luz.mal{background:#ef5f5f}
+  #fps{font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfd;white-space:nowrap;flex:none;display:none}
+  body.verFps #fps{display:block}
+  #fps.bom{color:#6ee7a8;background:rgba(60,207,142,.13)} #fps.medio{color:#f5c26b;background:rgba(239,159,39,.13)} #fps.baixo{color:#ff8a8a;background:rgba(239,95,95,.14)}
+  .b{height:34px;min-width:34px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:var(--txt);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;cursor:pointer;font:inherit;font-size:13px;flex:none;transition:background .15s,transform .1s}
+  .b:hover{background:rgba(255,255,255,.13)} .b:active{transform:scale(.96)}
+  .b svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  @media (max-width:640px){.so-pc{display:none!important} #barra{gap:6px} .b{min-width:32px;padding:0 7px}}
+  /* a barra fica sempre a vista; o ecra do Mac ocupa tudo o resto (o Mac ajusta-se a este tamanho: enche sem esticar) */
+  #tela{position:absolute;left:0;right:0;bottom:0;top:70px;width:100%;height:calc(100% - 70px);touch-action:none;outline:none;cursor:default;z-index:1}
+  body.semBarra #tela{top:0;height:100%}
+  #msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--fraco);z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;font-size:14px}
+  #msg img{width:84px;height:84px;animation:resp 1.8s ease-in-out infinite}
+  @keyframes resp{50%{transform:scale(1.07);filter:drop-shadow(0 0 18px var(--c))}}
+  #msg.fora{display:none}
+  #escrita{position:fixed;left:-1000px;top:0;width:10px;height:10px;opacity:0}
+  #painel{position:fixed;top:0;right:0;bottom:0;width:290px;max-width:88vw;z-index:5;padding:18px 16px;overflow-y:auto;
+    background:rgba(20,21,28,.86);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+    border-left:1px solid var(--linha);transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  body.painel #painel{transform:none}
+  #pega{position:fixed;top:50%;right:0;width:20px;height:64px;margin-top:-32px;border-radius:10px 0 0 10px;background:var(--c);z-index:6;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:right .32s cubic-bezier(.2,.8,.2,1);opacity:.85}
+  #pega:hover{opacity:1}
+  #pega svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4;transition:transform .3s}
+  body.painel #pega{right:min(290px,88vw)} body.painel #pega svg{transform:rotate(180deg)}
+  #painel h3{margin:0 0 18px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+  #painel h3 img{width:26px;height:26px}
+  .sec{margin-bottom:18px}
+  .sec>p{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fraco)}
+  .cores{display:flex;flex-wrap:wrap;gap:9px}
+  .cor{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  .cor.sel{border-color:#fff}
+  .seg{display:flex;background:rgba(255,255,255,.06);border-radius:10px;padding:3px;gap:2px}
+  .seg button{flex:1;border:0;background:none;color:#b4b4c0;padding:7px 0;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px}
+  .seg button.sel{background:var(--c);color:#fff}
+  .lin{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13.5px}
+  .sw{width:36px;height:21px;border-radius:11px;background:#3a3b46;position:relative;cursor:pointer;transition:background .2s;flex:none}
+  .sw::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+  .sw.on{background:var(--c)} .sw.on::after{left:18px}
+  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acoes .b{height:38px;justify-content:flex-start}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:6;background:rgba(20,21,27,.94);color:#fff;font-size:13px;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s,transform .2s;display:flex;gap:10px;align-items:center;max-width:90vw}
+  #toast.ver{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .nota,.sec>p.nota{font-size:11.5px;color:var(--fraco);line-height:1.5;margin-top:8px;text-transform:none;letter-spacing:0}
+</style>
+</head>
+<body data-fundo="aurora">
+<div id="fundo"></div>
+<div id="barra">
+  <img id="ico" src="/icone.svg" alt="">
+  <div id="tit"><b>__NOME__</b><div id="sub"><span id="luz"></span><span id="estado">a ligar…</span></div></div>
+  <span id="fps"></span>
+  <button class="b so-pc" id="bCasa" title="Voltar ao Painel Total"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+  <button class="b" id="bColar" title="Colar aqui o texto copiado neste aparelho"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
+  <button class="b" id="bTeclado" title="Teclado (telemóvel)"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+  <button class="b" id="bDef" title="Definições"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</div>
+<canvas id="tela" tabindex="0"></canvas>
+<div id="msg"><img src="/icone.svg" alt=""><span id="msgT">A ligar ao Mac…</span></div>
+<div id="pega" title="Definições"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+<aside id="painel">
+  <h3><img src="/icone.svg" alt="">Definições</h3>
+  <div class="sec"><p>Cor de destaque</p><div class="cores" id="cores"></div></div>
+  <div class="sec"><p>Fundo</p><div class="seg" id="sFundo"><button data-v="aurora">Aurora</button><button data-v="liso">Liso</button><button data-v="preto">Preto</button></div></div>
+  <div class="sec"><p>Ecrã do Mac</p><div class="seg" id="sAjuste"><button data-v="ajustar">Ajustar</button><button data-v="encher">Encher</button><button data-v="real">Tamanho real</button></div></div>
+  <div class="sec"><p>Qualidade da imagem</p><div class="seg" id="sQual"><button data-v="1920">Máxima</button><button data-v="1280">Leve</button></div>
+    <p class="nota">Leve gasta menos dados (rede móvel).</p></div>
+  <div class="sec"><p>Mostrar</p>
+    <div class="lin">Barra de cima<span class="sw" data-k="barra"></span></div>
+    <div class="lin">Contador de FPS<span class="sw" data-k="fps"></span></div>
+    <div class="lin">Cantos redondos<span class="sw" data-k="cantos"></span></div>
+    <div class="lin">Margem à volta do ecrã<span class="sw" data-k="margem"></span></div>
+  </div>
+  <div class="sec"><p>Atalhos do Mac</p><div class="acoes">
+    <button class="b" data-tecla="esc">Esc</button>
+    <button class="b" data-tecla="tab" data-mods="cmd">Cmd+Tab</button>
+    <button class="b" data-tecla="espaco" data-mods="cmd">Spotlight</button>
+    <button class="b" data-tecla="q" data-mods="cmd">Fechar app</button>
+    <button class="b" data-tecla="c" data-mods="cmd">Copiar</button>
+    <button class="b" data-tecla="v" data-mods="cmd">Colar no Mac</button>
+  </div>
+  <p class="nota">Ctrl deste teclado = Cmd do Mac (Ctrl+C copia lá). Com o Mac bloqueado, escreve a palavra-passe no ecrã de bloqueio e carrega Enter.</p></div>
+</aside>
+<div id="toast"></div>
+<textarea id="escrita" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<script>
+const TOKEN = "__TOKEN__", ID = "__ID__";
+const $ = (s) => document.querySelector(s), tela = $("#tela"), ctx = tela.getContext("2d");
+// as mesmas definicoes e os mesmos valores de origem do KCU Janelas (cor roxa, margem e cantos redondos)
+const movel = matchMedia("(pointer:coarse)").matches;
+const CORES = ["#7F77DD", "#3C8DFF", "#1DB98A", "#F0643C", "#E0508C", "#F2A52B", "#9AA0AE"];
+const def = Object.assign({ cor: "#7F77DD", fundo: "aurora", ajuste: "ajustar", qual: "1920", barra: true, fps: true, cantos: true, margem: !movel },
+                          JSON.parse(localStorage.getItem("kcu-controlo2-" + ID) || "{}"));
+function guardar() { localStorage.setItem("kcu-controlo2-" + ID, JSON.stringify(def)); aplicar(); }
+function aplicar() {
+  document.documentElement.style.setProperty("--c", def.cor); document.body.dataset.fundo = def.fundo;
+  document.body.classList.toggle("verFps", def.fps); document.body.classList.toggle("semBarra", !def.barra);
+  $("#cores").innerHTML = CORES.map(c => `<span class="cor${c === def.cor ? " sel" : ""}" data-c="${c}" style="background:${c}"></span>`).join("");
+  for (const [id, k] of [["#sFundo", "fundo"], ["#sAjuste", "ajuste"], ["#sQual", "qual"]]) $(id).querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.v === def[k]));
+  document.querySelectorAll(".sw[data-k]").forEach(s => s.classList.toggle("on", !!def[s.dataset.k])); desenhar();
+}
+$("#cores").onclick = e => { if (e.target.dataset.c) { def.cor = e.target.dataset.c; guardar(); } };
+for (const [id, k] of [["#sFundo", "fundo"], ["#sAjuste", "ajuste"], ["#sQual", "qual"]]) $(id).onclick = e => { if (e.target.dataset.v) { def[k] = e.target.dataset.v; guardar(); if (k === "qual") ligar(); } };
+document.querySelectorAll(".sw[data-k]").forEach(s => s.onclick = () => { def[s.dataset.k] = !def[s.dataset.k]; guardar(); if (s.dataset.k === "barra" && !def.barra) toast("F9 mostra a barra outra vez"); });
+addEventListener("keydown", e => { if (e.key === "F9") { e.preventDefault(); def.barra = !def.barra; guardar(); } }, true);
+$("#bDef").onclick = $("#pega").onclick = () => document.body.classList.toggle("painel");
+$("#bCasa").onclick = () => { location.href = "/"; };
+let tToast = null;
+function toast(t) { const m = $("#toast"); m.textContent = t; m.classList.add("ver"); clearTimeout(tToast); tToast = setTimeout(() => m.classList.remove("ver"), 3200); }
+function estado(t, s) { $("#estado").textContent = t; $("#luz").className = s || ""; }
+
+// ---- imagem: vídeo H.264 até 60 fps pelo servidor do painel (descodificado aqui com WebCodecs, como no KCU Janelas);
+// sem isso, imagens JPEG (MJPEG). A chave do PC nunca chega a esta página.
+let img = null, pendente = null, raf = 0, quadros = 0, ligacao = 0, ctl = null, semVideo = false, modo = "";
+function desenhar() {
+  const r = tela.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (tela.width !== Math.round(r.width * dpr) || tela.height !== Math.round(r.height * dpr)) { tela.width = Math.round(r.width * dpr); tela.height = Math.round(r.height * dpr); }
+  ctx.clearRect(0, 0, tela.width, tela.height);
+  if (!img) return;
+  const iw = img.displayWidth || img.width, ih = img.displayHeight || img.height;
+  const m = (def.margem && def.ajuste === "ajustar" ? 14 : 0) * dpr, AW = tela.width - 2 * m, AH = tela.height - 2 * m;
+  const esc = def.ajuste === "encher" ? Math.max(AW / iw, AH / ih) : def.ajuste === "real" && !movel ? 1 : Math.min(AW / iw, AH / ih);
+  const w = iw * esc, h = ih * esc; tela._g = { x: (tela.width - w) / 2, y: (tela.height - h) / 2, w, h, dpr };
+  const raio = def.cantos ? 12 * dpr : 0, g = tela._g;
+  ctx.save();
+  if (raio && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(g.x, g.y, w, h, raio); ctx.clip(); }
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, g.x, g.y, w, h);
+  ctx.restore();
+  if (m) { ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = dpr; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(g.x - .5, g.y - .5, w + 1, h + 1, raio) : ctx.rect(g.x, g.y, w, h); ctx.stroke(); }
+}
+addEventListener("resize", desenhar);
+// cada imagem nova fica à espera do próximo refrescamento do ecrã: nunca se acumula atraso no desenho
+function mostrar(f) {
+  if (pendente && pendente.close) pendente.close();
+  pendente = f; quadros++;
+  if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0; if (!pendente) return;
+    if (img && img.close) img.close(); img = pendente; pendente = null; desenhar();
+    if (!$("#msg").classList.contains("fora")) { $("#msg").classList.add("fora"); estado("ligado · " + (modo === "h264" ? "vídeo HD" : "imagens") + " · clica no ecrã para usar o teclado", "ok"); }
+  });
+}
+const junta = (a, b) => { const c = new Uint8Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; };
+// início de um AUD (00 00 01 09): o ffmpeg põe um antes de cada imagem
+function aud(u8, de) { for (let i = de; i + 3 < u8.length; i++) if (u8[i] === 0 && u8[i + 1] === 0 && u8[i + 2] === 1 && u8[i + 3] === 9) return i; return -1; }
+// imagem completa (IDR) ou parâmetros (SPS): o descodificador pode começar aqui
+function eChave(u8) { for (let i = 0; i + 3 < u8.length; i++) if (u8[i] === 0 && u8[i + 1] === 0 && u8[i + 2] === 1) { const t = u8[i + 3] & 31; if (t === 5 || t === 7) return true; i += 2; } return false; }
+// codec certo a partir do SPS (perfil, restrições, nível), ex.: avc1.640028
+function codecDe(u8) { for (let i = 0; i + 6 < u8.length; i++) if (u8[i] === 0 && u8[i + 1] === 0 && u8[i + 2] === 1 && (u8[i + 3] & 31) === 7) return "avc1." + [u8[i + 4], u8[i + 5], u8[i + 6]].map(b => b.toString(16).padStart(2, "0")).join(""); return null; }
+async function lerVideo(r, eu) {
+  modo = "h264";
+  let dec = null, codec = null, espera = true, ts = 0, buf = new Uint8Array(0), viu = false;
+  const novo = () => {
+    if (dec) try { dec.close(); } catch (e) {}
+    dec = new VideoDecoder({ output: f => { viu = true; if (eu === ligacao) mostrar(f); else f.close(); },
+                             error: e => { console.warn("descodificador", e); dec = null; espera = true; } });
+    dec.configure({ codec, optimizeForLatency: true }); espera = true;
+  };
+  // sem imagens em 6 s (browser sem H.264?): esta página passa às imagens JPEG
+  const vigia = setTimeout(() => { if (!viu && eu === ligacao) { semVideo = true; toast("Vídeo HD indisponível aqui: a usar imagens."); ctl.abort(); } }, 6000);
+  const decodificar = (au) => {
+    const chave = eChave(au);
+    if (!codec) { codec = codecDe(au); if (!codec) return; }
+    if (!dec || dec.state === "closed") novo();
+    // a rede entrega as imagens aos bocados (filas curtas são normais); só um atraso a sério (>8 imagens, ~130 ms)
+    // deita a fila fora e recomeça na próxima imagem completa
+    if (dec.decodeQueueSize > 8) {
+      try { dec.reset(); dec.configure({ codec, optimizeForLatency: true }); } catch (e) { novo(); }
+      espera = true;
+    }
+    if (espera && !chave) return;
+    espera = false;
+    try { dec.decode(new EncodedVideoChunk({ type: chave ? "key" : "delta", timestamp: (ts += 16667), data: au })); }
+    catch (e) { console.warn(e); espera = true; novo(); }
+  };
+  try {
+    const leitor = r.body.getReader();
+    while (eu === ligacao) {
+      const { value, done } = await leitor.read(); if (done) break;
+      buf = junta(buf, value);
+      let ini = aud(buf, 0);
+      if (ini < 0) { if (buf.length > 8e6) buf = new Uint8Array(0); continue; }
+      for (let fim; (fim = aud(buf, ini + 4)) >= 0; ini = fim) decodificar(buf.slice(ini, fim));
+      buf = buf.slice(ini);  // a imagem ainda incompleta fica para a próxima leitura
+    }
+  } finally { clearTimeout(vigia); if (dec) try { dec.close(); } catch (e) {} }
+}
+async function lerMjpeg(r, eu) {
+  modo = "jpeg";
+  const leitor = r.body.getReader(); let buf = new Uint8Array(0);
+  while (eu === ligacao) {
+    const { value, done } = await leitor.read(); if (done) break;
+    buf = junta(buf, value);
+    for (;;) {  // cada quadro: cabeçalhos até \r\n\r\n com Content-Length, depois o JPEG
+      let fim = -1; for (let i = 0; i + 3 < buf.length; i++) if (buf[i] === 13 && buf[i + 1] === 10 && buf[i + 2] === 13 && buf[i + 3] === 10) { fim = i; break; }
+      if (fim < 0) break;
+      const cab = new TextDecoder().decode(buf.subarray(0, fim)), m = cab.match(/Content-Length:\s*(\d+)/i);
+      if (!m) { buf = buf.subarray(fim + 4); continue; }
+      const n = +m[1]; if (buf.length < fim + 4 + n) break;
+      const jpg = buf.slice(fim + 4, fim + 4 + n); buf = buf.subarray(fim + 4 + n);
+      mostrar(await createImageBitmap(new Blob([jpg], { type: "image/jpeg" })));
+    }
+  }
+}
+// tamanho pedido ao ecrã virtual do Mac
+function tamanho() { return [1920, 1080]; }  // ecra do Mac fixo, como o de um PC (o dono nao quis o Mac do tamanho da janela)
+async function ligar() {
+  const eu = ++ligacao; if (ctl) ctl.abort(); ctl = new AbortController(); estado("a ligar…");
+  try {
+    if (!semVideo && "VideoDecoder" in window) {
+      const [w, h] = tamanho(); tamAtual = w + "x" + h;
+      const v = def.qual === "1280" ? Math.min(w, 1280) : w;
+      const r = await fetch(`/video/${encodeURIComponent(ID)}?w=${w}&h=${h}&v=${v}&fps=60&_=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      if (r.status === 404) semVideo = true;
+      else if (!r.ok) throw new Error("o painel respondeu " + r.status);
+      else await lerVideo(r, eu);
+    } else semVideo = true;
+    if (semVideo && eu === ligacao) {
+      const r = await fetch(`/fluxo/${encodeURIComponent(ID)}?w=${def.qual}&_=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      if (!r.ok) throw new Error("o painel respondeu " + r.status);
+      await lerMjpeg(r, eu);
+    }
+  } catch (e) { if (e.name !== "AbortError") estado("sem ligação: " + e.message, "mal"); }
+  if (eu === ligacao) setTimeout(() => { if (eu === ligacao) ligar(); }, 1000);  // caiu ou acabou: volta a ligar
+}
+// separador escondido: pára o vídeo (não gasta o PC nem a rede); ao voltar, liga outra vez
+document.addEventListener("visibilitychange", () => { if (document.hidden) { ligacao++; if (ctl) ctl.abort(); } else ligar(); });
+setInterval(() => { const f = quadros; quadros = 0; const el = $("#fps"); el.textContent = f + " fps"; el.className = f >= 45 ? "bom" : f >= 20 ? "medio" : "baixo"; }, 1000);
+// a janela mudou de tamanho (ou ecrã inteiro, ou barra escondida): o Mac passa a ter o tamanho novo
+let tTam = null, tamAtual = "";
+new ResizeObserver(() => { clearTimeout(tTam); tTam = setTimeout(() => { if (!semVideo && tamAtual && tamanho().join("x") !== tamAtual) ligar(); }, 1200); }).observe(tela);
+ligar(); aplicar();
+
+// ---- comandos para o PC (pelo servidor do painel, com o token da página). Em fila: a ordem conta (carregar antes de largar);
+// os movimentos do rato juntam-se (só vai a posição mais recente), para o rato nunca ficar para trás
+const fila = []; let aEnviar = false;
+function mandar(o, d) {
+  return new Promise(res => {
+    const ult = fila[fila.length - 1];
+    if (ult && o === "rato" && ult.o === "rato" && (d.tipo === "mover" || d.tipo === "arrastar") && ult.d.tipo === d.tipo) { ult.d = d; ult.res.push(res); }
+    else fila.push({ o, d, res: [res] });
+    bombear();
+  });
+}
+async function bombear() {
+  if (aEnviar) return; aEnviar = true;
+  while (fila.length) {
+    const { o, d, res } = fila.shift();
+    try {
+      const r = await fetch(`/${o}/${encodeURIComponent(ID)}`, { method: "POST", headers: { "X-Painel-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      if (r.status === 403) toast("Recusado: o PC só aceita o controlo vindo do painel.");
+      else if (r.status === 429) toast("Devagar: demasiados comandos por segundo.");
+      else if (r.status === 502) toast("O PC não respondeu.");
+    } catch (e) { toast("Sem ligação ao painel."); }
+    res.forEach(f => f());
+  }
+  aEnviar = false;
+}
+function pos(e) {
+  const g = tela._g; if (!g) return null; const r = tela.getBoundingClientRect();
+  const x = ((e.clientX - r.left) * g.dpr - g.x) / g.w, y = ((e.clientY - r.top) * g.dpr - g.y) / g.h;
+  return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+}
+// rato como no KCU Janelas: carregar e largar a sério (arrastar e duplo clique naturais)
+let premido = null, ultMover = 0, ultDown = { t: 0, x: 0, y: 0, n: 0 };
+tela.addEventListener("pointerdown", e => {
+  if (e.pointerType === "touch") return toqueInicio(e);
+  e.preventDefault(); tela.focus(); const p = pos(e); if (!p) return;
+  const botao = e.button === 2 ? 1 : 0;
+  const n = Date.now() - ultDown.t < 400 && Math.hypot(p.x - ultDown.x, p.y - ultDown.y) < 0.01 ? Math.min(3, ultDown.n + 1) : 1;
+  ultDown = { t: Date.now(), ...p, n }; premido = { botao, n };
+  tela.setPointerCapture(e.pointerId); mandar("rato", { tipo: "premir", botao, cliques: n, ...p });
+});
+tela.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return toqueMover(e);
+  const agora = Date.now(); if (agora - ultMover < 33) return; ultMover = agora;
+  const p = pos(e); if (!p) return;
+  mandar("rato", premido ? { tipo: "arrastar", botao: premido.botao, ...p } : { tipo: "mover", ...p });
+});
+tela.addEventListener("pointerup", e => {
+  if (e.pointerType === "touch") return toqueFim(e);
+  if (!premido) return; const p = pos(e); if (p) mandar("rato", { tipo: "largar", botao: premido.botao, cliques: premido.n, ...p }); premido = null;
+});
+tela.addEventListener("contextmenu", e => e.preventDefault());
+let roda = { x: 0, y: 0 }, tRoda = null;
+tela.addEventListener("wheel", e => {
+  e.preventDefault(); roda.x += e.deltaX; roda.y += e.deltaY; const p = pos(e); if (!p) return;
+  if (!tRoda) tRoda = setTimeout(() => { const n = v => Math.max(-50, Math.min(50, Math.round(v / 40) || Math.sign(v)));
+    mandar("rato", { tipo: "roda", dy: n(roda.y), dx: n(roda.x), ...p }); roda = { x: 0, y: 0 }; tRoda = null; }, 50);
+}, { passive: false });
+// toque (telemóvel): tocar = clique, tocar e manter = botão direito, arrastar = arrastar
+let toque = null;
+function toqueInicio(e) { e.preventDefault(); const p = pos(e); if (!p) return; toque = { p, t: Date.now(), arrasta: false, longo: setTimeout(() => { mandar("rato", { tipo: "direito", ...p }); toque = null; }, 600) }; }
+function toqueMover(e) { if (!toque) return; const p = pos(e); if (!p) return;
+  if (!toque.arrasta && Math.hypot(p.x - toque.p.x, p.y - toque.p.y) > 0.01) { clearTimeout(toque.longo); toque.arrasta = true; mandar("rato", { tipo: "premir", botao: 0, ...toque.p }); }
+  if (toque.arrasta) mandar("rato", { tipo: "arrastar", botao: 0, ...p }); }
+function toqueFim(e) { if (!toque) return; clearTimeout(toque.longo); const p = pos(e) || toque.p;
+  mandar("rato", toque.arrasta ? { tipo: "largar", botao: 0, ...p } : { tipo: "clicar", ...p }); toque = null; }
+
+// ---- teclado (com o ecrã focado): letras vão como texto; teclas especiais e atalhos como teclas. Ctrl daqui = Cmd do Mac
+const ESPECIAIS = { Enter: "enter", Tab: "tab", Backspace: "apagar", Delete: "suprimir", Escape: "esc", ArrowLeft: "esquerda", ArrowRight: "direita",
+  ArrowUp: "cima", ArrowDown: "baixo", Home: "inicio", End: "fim", PageUp: "pgcima", PageDown: "pgbaixo" };
+let texto = "", tTexto = null;
+function despejar() { if (texto) { mandar("teclado", { texto }); texto = ""; } tTexto = null; }
+function tecla(e) {
+  if (e.key === "F9") return;
+  const mods = []; if (e.ctrlKey) mods.push("cmd"); if (e.altKey && !e.ctrlKey) mods.push("alt"); if (e.metaKey) mods.push("ctrl");
+  const esp = ESPECIAIS[e.key] || (/^F([1-9]|1[0-2])$/.test(e.key) ? e.key.toLowerCase() : null) || (e.key === " " && mods.length ? "espaco" : null);
+  if (esp) { e.preventDefault(); despejar(); if (e.shiftKey) mods.push("shift"); mandar("teclado", { tecla: esp, mods }); return; }
+  if (e.key.length === 1 && (e.ctrlKey || e.metaKey) && !e.altKey) { e.preventDefault(); despejar(); mandar("teclado", { tecla: e.key.toLowerCase(), mods }); return; }
+  if (e.key.length === 1) { e.preventDefault(); texto += e.key; if (texto.length >= 200) despejar(); else if (!tTexto) tTexto = setTimeout(despejar, 40); }
+}
+tela.addEventListener("keydown", tecla);
+// teclado do telemóvel: caixa escondida
+const escrita = $("#escrita");
+$("#bTeclado").onclick = () => { escrita.value = ""; escrita.focus(); };
+escrita.addEventListener("input", e => { if (e.inputType === "deleteContentBackward") mandar("teclado", { tecla: "apagar", mods: [] }); else if (e.data) mandar("teclado", { texto: e.data }); escrita.value = ""; });
+escrita.addEventListener("keydown", e => { if (ESPECIAIS[e.key] && e.key !== "Backspace") { e.preventDefault(); mandar("teclado", { tecla: ESPECIAIS[e.key], mods: [] }); } });
+// colar o que copiei neste aparelho
+$("#bColar").onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (!t) return toast("Não há texto copiado neste aparelho.");
+        for (let i = 0; i < t.length; i += 500) await mandar("teclado", { texto: t.slice(i, i + 500) }); toast("Texto colado no Mac."); tela.focus(); }
+  catch (e) { toast("O browser não deixou ler o que copiaste."); }
+};
+document.querySelectorAll("[data-tecla]").forEach(b => b.onclick = () => { mandar("teclado", { tecla: b.dataset.tecla, mods: b.dataset.mods ? b.dataset.mods.split(",") : [] }); tela.focus(); });
+// a permissão Acessibilidade do Mac (sem ela o macOS ignora o rato e o teclado)
+async function verPermissao() {
+  try { const d = await (await fetch("/api/painel")).json(), p = d.pcs.find(x => x.id === ID), m = p && p.metricas;
+        if (m && m.controlo === false) toast("No Mac falta ligar a «KCU Ecra» em Acessibilidade: sem isso o rato e o teclado não fazem nada."); } catch (e) {}
+}
+verPermissao(); setInterval(verPermissao, 30000);
+tela.focus();
+</script>
+</body>
+</html>

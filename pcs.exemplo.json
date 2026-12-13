@@ -1,0 +1,66 @@
+{
+  "_nota": "Copia para pcs.json e troca os valores. 'difusao' (opcional) e o endereco de broadcast da rede de casa para o Wake-on-LAN.",
+  "aparelhos": {
+    "IP-TAILSCALE-DO-APARELHO": "PC de jogos"
+  },
+  "pcs": [
+    {
+      "id": "trabalho",
+      "nome": "PC de trabalho",
+      "descricao": "Apps e projetos. Desliga sozinho de noite.",
+      "tailscale": "pc-trabalho",
+      "mac": "02:00:00:00:00:01",
+      "janelas": "https://pc-trabalho.exemplo.invalid:3095",
+      "energia": true,
+      "abrir": "https://pc-trabalho.exemplo.invalid:3095/?app=ecra",
+      "abrir_com_chave": true,
+      "aviso": "Fecha o que estiver aberto.",
+      "ligar_as": "09:10",
+      "vigiar_queda": "09:15-00:55",
+      "auto_ligar": true
+    },
+    {
+      "id": "jogos",
+      "nome": "PC de jogos",
+      "descricao": "Jogos, IA local e gravação.",
+      "tailscale": "pc-jogos",
+      "mac": "02:00:00:00:00:02",
+      "janelas": "https://pc-jogos.exemplo.invalid:3095",
+      "energia": true,
+      "abrir": "https://pc-jogos.exemplo.invalid:3095/?app=ecra",
+      "abrir_com_chave": true,
+      "aviso": "Pára o que estiver a correr."
+    },
+    {
+      "id": "mac",
+      "nome": "Mac",
+      "descricao": "Sempre ligado: sem botões de energia.",
+      "tailscale": "mac",
+      "tipo": "mac",
+      "abrir": "/controlo/mac",
+      "janelas": "https://mac.exemplo.invalid:3095",
+      "controlo": true,
+      "video": true,
+      "vigiar_queda": "sempre"
+    },
+    {
+      "id": "portatil",
+      "nome": "Portátil",
+      "descricao": "Só Wi-Fi: liga-se no botão dele.",
+      "tailscale": "portatil",
+      "janelas": "https://portatil.exemplo.invalid:3095",
+      "energia": true,
+      "sem_suspender": true
+    }
+  ],
+  "atalhos": [
+    {
+      "nome": "Página inicial",
+      "url": "https://servidor.exemplo.invalid:3000"
+    }
+  ],
+  "avisos": {
+    "disco": 90,
+    "gpu": 85
+  }
+}

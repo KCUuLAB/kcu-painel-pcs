@@ -29,7 +29,7 @@
 
 </details>
 
-> **Isto é uma ideia, não um produto.** É a forma como nós fazemos isto em casa. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
+> **Isto é uma ideia, não um produto.** É uma forma simples de teres todos os PCs de casa numa página. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
 
 Uma página (no telemóvel ou noutro PC) com **um cartão por computador da casa**: se está ligado, CPU, memória, disco e GPU, a imagem do ecrã, e botões para **Ligar** (Wake-on-LAN), **Desligar** ou **Suspender** (com 30 s para cancelar) e **Abrir o ecrã**. Há ainda um **Painel geral** para os outros aparelhos (por exemplo a TV) e um histórico das últimas 24 h.
 
@@ -42,7 +42,7 @@ flowchart LR
     subgraph srv["🖥️ Servidor (sempre ligado)"]
         p["painel.py<br/>só escuta em localhost"]
     end
-    pcs["💻 PC de trabalho · PC de jogos · Mac<br/>KCU Window em cada um"]
+    pcs["💻 Os teus PCs e o teu Mac<br/>KCU Window em cada um"]
     tv["📺 TV e outros aparelhos"]
     tel --> vpn --> p
     p -- "estado e ecrã (com chave)" --> pcs

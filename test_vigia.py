@@ -12,23 +12,23 @@ T = lambda h, m=0, dia=8: datetime.datetime(2026, 12, dia, h, m)
 class Puros(unittest.TestCase):
     def test_dentro(self):
         self.assertTrue(V.dentro("sempre", T(3)))
-        self.assertTrue(V.dentro("09:05-00:55", T(23)) and V.dentro("09:05-00:55", T(0, 30)))
-        self.assertFalse(V.dentro("09:05-00:55", T(4)) or V.dentro("09:05-00:55", T(9, 0)))
+        self.assertTrue(V.dentro("07:05-00:45", T(23)) and V.dentro("07:05-00:45", T(0, 30)))
+        self.assertFalse(V.dentro("07:05-00:45", T(4)) or V.dentro("07:05-00:45", T(7, 0)))
         with self.assertRaises(ValueError):
             V.minutos("9h")
 
     def test_ligar_a_horas(self):
-        p, est = {"ligar_as": "09:10", "mac": "aa:bb:cc:dd:ee:ff"}, {}
-        self.assertIsNone(V.ligar_agora(p, False, est, T(9, 9)))
-        self.assertEqual([V.ligar_agora(p, False, est, T(9, 10 + i)) for i in range(3)], ["acordar"] * 3)
-        self.assertIsNone(V.ligar_agora(p, False, est, T(9, 15)))
-        self.assertEqual(V.ligar_agora(p, False, est, T(9, 20)), "aviso")
-        self.assertIsNone(V.ligar_agora(p, False, est, T(9, 30)))                 # avisa uma vez
+        p, est = {"ligar_as": "07:10", "mac": "aa:bb:cc:dd:ee:ff"}, {}
+        self.assertIsNone(V.ligar_agora(p, False, est, T(7, 9)))
+        self.assertEqual([V.ligar_agora(p, False, est, T(7, 10 + i)) for i in range(3)], ["acordar"] * 3)
+        self.assertIsNone(V.ligar_agora(p, False, est, T(7, 15)))
+        self.assertEqual(V.ligar_agora(p, False, est, T(7, 20)), "aviso")
+        self.assertIsNone(V.ligar_agora(p, False, est, T(7, 30)))                 # avisa uma vez
         est2 = {}
-        self.assertIsNone(V.ligar_agora(p, True, est2, T(9, 10)))                 # ja ligado: nada
-        self.assertIsNone(V.ligar_agora(p, False, est2, T(9, 11)))                # e nao volta a tentar nesse dia
-        self.assertEqual(V.ligar_agora(p, False, est2, T(9, 10, dia=9)), "acordar")  # dia seguinte sim
-        self.assertIsNone(V.ligar_agora({"ligar_as": "09:10"}, False, {}, T(9, 10)))  # sem MAC nao liga
+        self.assertIsNone(V.ligar_agora(p, True, est2, T(7, 10)))                 # ja ligado: nada
+        self.assertIsNone(V.ligar_agora(p, False, est2, T(7, 11)))                # e nao volta a tentar nesse dia
+        self.assertEqual(V.ligar_agora(p, False, est2, T(7, 10, dia=9)), "acordar")  # dia seguinte sim
+        self.assertIsNone(V.ligar_agora({"ligar_as": "07:10"}, False, {}, T(7, 10)))  # sem MAC nao liga
 
 
 class Vigiar(unittest.TestCase):
@@ -37,8 +37,8 @@ class Vigiar(unittest.TestCase):
         self.msgs, self.ok, self.acordados = [], True, []
         self.v = V.Vigia(self.f, lambda t: (self.msgs.append(t), self.ok)[1])
         self.cfg = {"avisos": {"disco": 90}, "pcs": [
-            {"id": "jogos", "nome": "PC de jogos", "mac": "aa:bb:cc:dd:ee:ff", "ligar_as": "09:10"},
-            {"id": "portatil", "nome": "Portátil", "vigiar_queda": "09:05-00:55"}]}
+            {"id": "jogos", "nome": "PC de jogos", "mac": "aa:bb:cc:dd:ee:ff", "ligar_as": "07:10"},
+            {"id": "portatil", "nome": "Portátil", "vigiar_queda": "07:05-00:45"}]}
 
     def tick(self, t, est, met):
         self.v.tick(self.cfg, est, met, lambda p: self.acordados.append(p["id"]), agora=t)
@@ -75,9 +75,9 @@ class Vigiar(unittest.TestCase):
 
     def test_ligar_chama_o_wol_e_avisa_se_nao_ligou(self):
         for i in range(12):
-            self.tick(T(9, 10 + i), {"jogos": False, "portatil": True}, {})
+            self.tick(T(7, 10 + i), {"jogos": False, "portatil": True}, {})
         self.assertEqual(self.acordados, ["jogos"] * 3)
-        self.assertIn("⚠️ PC de jogos: não ligou às 09:10", self.msgs)
+        self.assertIn("⚠️ PC de jogos: não ligou às 07:10", self.msgs)
 
     def test_envio_falhado_tenta_outra_vez_e_estado_sobrevive(self):
         self.ok = False
@@ -90,7 +90,7 @@ class Vigiar(unittest.TestCase):
 
     def test_hora_invalida_nao_rebenta(self):
         self.cfg["pcs"][0]["ligar_as"] = "9h"
-        self.tick(T(9, 10), {"jogos": False, "portatil": True}, {})
+        self.tick(T(7, 10), {"jogos": False, "portatil": True}, {})
         self.assertEqual(self.acordados, [])
 
 
@@ -102,7 +102,7 @@ class Automatico(unittest.TestCase):
         self.v = V.Vigia(self.f, lambda t: (self.msgs.append(t), self.ok)[1])
         self.cfg = {"avisos": {"disco": 90}, "pcs": [
             {"id": "jogos", "nome": "PC de jogos", "janelas": "https://x:3095"},
-            {"id": "trabalho", "nome": "PC de trabalho", "mac": "aa:bb:cc:dd:ee:ff", "vigiar_queda": "09:15-00:55", "auto_ligar": True},
+            {"id": "trabalho", "nome": "PC de trabalho", "mac": "aa:bb:cc:dd:ee:ff", "vigiar_queda": "07:15-00:45", "auto_ligar": True},
             {"id": "mac", "nome": "Mac", "tipo": "mac", "janelas": "https://m:3095"}]}
 
     def tick(self, t, est, met):

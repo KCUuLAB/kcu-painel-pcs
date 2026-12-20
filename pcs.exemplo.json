@@ -7,7 +7,7 @@
     {
       "id": "trabalho",
       "nome": "PC de trabalho",
-      "descricao": "Apps e projetos. Desliga sozinho de noite.",
+      "descricao": "Apps e projetos.",
       "tailscale": "pc-trabalho",
       "mac": "02:00:00:00:00:01",
       "janelas": "https://pc-trabalho.exemplo.invalid:3095",
@@ -15,14 +15,14 @@
       "abrir": "https://pc-trabalho.exemplo.invalid:3095/?app=ecra",
       "abrir_com_chave": true,
       "aviso": "Fecha o que estiver aberto.",
-      "ligar_as": "09:10",
-      "vigiar_queda": "09:15-00:55",
+      "ligar_as": "08:00",
+      "vigiar_queda": "08:10-23:30",
       "auto_ligar": true
     },
     {
       "id": "jogos",
       "nome": "PC de jogos",
-      "descricao": "Jogos, IA local e gravação.",
+      "descricao": "Jogos e vídeo.",
       "tailscale": "pc-jogos",
       "mac": "02:00:00:00:00:02",
       "janelas": "https://pc-jogos.exemplo.invalid:3095",

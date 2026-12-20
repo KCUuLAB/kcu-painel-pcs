@@ -29,7 +29,7 @@
 
 </details>
 
-> **This is an idea, not a product.** It is a simple way to have every PC at home on one page. It is here for free for anyone who wants to take it and adapt it to their own setup. No support and no warranty.
+> **Every PC at home, on one page.** Free for personal use. No support and no warranty.
 
 A page (on a phone or on another PC) with **one card per home computer**: whether it is on, CPU, memory, disk and GPU, the screen image, and buttons to **Turn on** (Wake-on-LAN), **Shut down** or **Suspend** (with 30 s to cancel) and **Open the screen**. There is also a **General panel** for the other devices (for example the TV) and a history of the last 24 h.
 
@@ -78,7 +78,7 @@ The dashboard runs on an **always-on server on the home network** (it is the one
 
 ## Install
 
-1. Download `kcu-painel-pcs-<versão>.zip` from the [Releases](https://github.com/KCUuLAB/kcu-painel-pcs/releases) page and unzip it on the server.
+1. Download `kcu-painel-pcs-<version>.zip` from the [Releases](https://github.com/KCUuLAB/kcu-painel-pcs/releases) page and unzip it on the server.
 2. Run the installer (it creates the `kcu-painel` user, the `/opt/kcu-painel` folder and the `systemd` service):
 
    ```sh

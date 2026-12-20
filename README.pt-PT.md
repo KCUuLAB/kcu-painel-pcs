@@ -29,7 +29,7 @@
 
 </details>
 
-> **Isto é uma ideia, não um produto.** É uma forma simples de teres todos os PCs de casa numa página. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
+> **Todos os PCs de casa, numa página.** Grátis para uso pessoal. Sem suporte e sem garantias.
 
 Uma página (no telemóvel ou noutro PC) com **um cartão por computador da casa**: se está ligado, CPU, memória, disco e GPU, a imagem do ecrã, e botões para **Ligar** (Wake-on-LAN), **Desligar** ou **Suspender** (com 30 s para cancelar) e **Abrir o ecrã**. Há ainda um **Painel geral** para os outros aparelhos (por exemplo a TV) e um histórico das últimas 24 h.
 
